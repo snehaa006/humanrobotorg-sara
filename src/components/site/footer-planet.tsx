@@ -72,6 +72,7 @@ const isControl = (target: EventTarget | null) =>
  */
 export function FooterPlanet({ className, replayKey }: { className?: string; replayKey?: string }) {
   const rootRef = useRef<HTMLDivElement>(null)
+  const depthRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const shadeRef = useRef<HTMLDivElement>(null)
   const replayRef = useRef<() => void>(() => {})
@@ -79,10 +80,11 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
 
   useEffect(() => {
     const root = rootRef.current
+    const depth = depthRef.current
     const stage = stageRef.current
     const shade = shadeRef.current
     const surface = root?.parentElement
-    if (!root || !stage || !shade || !surface) return
+    if (!root || !depth || !stage || !shade || !surface) return
     // A fresh canvas for each globe: cobe wraps the canvas it is given, and
     // a WebGL context reused after destroy() draws nothing.
     const canvas = document.createElement("canvas")
@@ -144,6 +146,19 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
 
     const render = () => globe?.update({ phi: phi + leanNow.x * 0.16, theta: theta + leanNow.y * 0.1 })
 
+    /**
+     * Parallax that puts the globe behind the footer, as if seen through a
+     * window: it lags as the footer scrolls in and shifts against the
+     * pointer. Its layer overhangs the footer by 48px, more than it moves.
+     */
+    const drift = () => {
+      const box = root.getBoundingClientRect()
+      const shown = clamp01((window.innerHeight - box.top) / Math.min(box.height, window.innerHeight))
+      const x = -leanNow.x * 40
+      const y = -(1 - shown) * 28 - leanNow.y * 26
+      depth.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`
+    }
+
     /** One frame of the entrance, t from 0 to 1. */
     const introFrame = (t: number) => {
       const stand = easeOutCubic(clamp01(t / 0.38))
@@ -199,6 +214,7 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
         render()
         globe.update({ arcs: [...routes(1), ...pulses(now)], markers: breathing(now) })
       }
+      if (!reduce) drift()
       if (visible && !(reduce && introDone)) raf = requestAnimationFrame(tick)
     }
 
@@ -212,7 +228,7 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
       },
       { threshold: [0, 0.35, 0.7] },
     )
-    io.observe(canvas)
+    io.observe(root)
 
     const ro = new ResizeObserver(() => {
       // While a page loads the footer can be hidden; keep the last real size.
@@ -325,6 +341,7 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
       stage.style.transform = ""
       stage.style.opacity = ""
       shade.style.opacity = ""
+      depth.style.transform = ""
     }
   }, [reduce])
 
@@ -334,14 +351,35 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
 
   return (
     <div ref={rootRef} aria-hidden="true" className={cn("pointer-events-none", className)}>
-      <div ref={stageRef} className="size-full origin-bottom will-change-transform" />
-      {/* A faint light from the upper left, with the edge and the underside falling into shadow. */}
+      <div ref={depthRef} className="absolute -inset-12 will-change-transform">
+        <div ref={stageRef} className="size-full origin-bottom will-change-transform" />
+        {/* A faint light from the upper left, with the edge and the underside falling into shadow. */}
+        <div
+          ref={shadeRef}
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle calc(var(--globe-r) * 1.1) at 30% 18%, rgb(110 230 205 / 0.04), transparent 70%), radial-gradient(circle var(--globe-r) at 50% 50%, transparent 45%, rgb(2 6 6 / 0.5) 100%), linear-gradient(to bottom, transparent 62%, rgb(2 6 6 / 0.35))",
+          }}
+        />
+      </div>
+      {/*
+        The window's edges: the footer is cut into the page and the globe sits
+        below it. The top lip catches a little light and casts the deepest
+        shadow; the sides and the bottom fall away more softly.
+      */}
       <div
-        ref={shadeRef}
         className="absolute inset-0"
         style={{
-          background:
-            "radial-gradient(circle calc(var(--globe-r) * 1.1) at 30% 18%, rgb(110 230 205 / 0.04), transparent 70%), radial-gradient(circle var(--globe-r) at 50% 50%, transparent 45%, rgb(2 6 6 / 0.5) 100%), linear-gradient(to bottom, transparent 62%, rgb(2 6 6 / 0.35))",
+          boxShadow: [
+            "inset 0 1px 0 rgb(255 255 255 / 0.08)",
+            "inset 0 0 0 1px rgb(255 255 255 / 0.025)",
+            "inset 0 46px 52px -26px rgb(0 0 0 / 0.95)",
+            "inset 56px 0 72px -36px rgb(0 0 0 / 0.8)",
+            "inset -56px 0 72px -36px rgb(0 0 0 / 0.8)",
+            "inset 0 -40px 60px -30px rgb(0 0 0 / 0.7)",
+            "inset 0 0 180px rgb(0 0 0 / 0.4)",
+          ].join(", "),
         }}
       />
     </div>
