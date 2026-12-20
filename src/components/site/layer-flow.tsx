@@ -1,6 +1,6 @@
-import { FileSignature, HeartHandshake, Workflow, type LucideIcon } from "lucide-react"
+import { Settings } from "lucide-react"
 import { motion, useMotionValue, useReducedMotion, useSpring, type Variants } from "motion/react"
-import { useId, useState, type PointerEvent } from "react"
+import { useId, useState, type PointerEvent, type ReactNode } from "react"
 import { Stagger, StaggerItem, EASE } from "@/components/site/motion"
 import { cn } from "@/lib/utils"
 
@@ -91,13 +91,15 @@ const GRID_LINES = (() => {
 
 const PERIOD = 6 // seconds for one light to cross the scene; two run at once
 
-const LOOKS: { accent: string; label: string; Icon: LucideIcon }[] = [
-  { accent: "#e8836e", label: "text-coral-text", Icon: FileSignature },
-  { accent: "#4a9e95", label: "text-teal-text", Icon: Workflow },
-  { accent: "#2f6f69", label: "text-teal-text", Icon: HeartHandshake },
+// icon: the figures' light fill, to read against the smoked glass.
+const LOOKS: { accent: string; icon: string; label: string }[] = [
+  { accent: "#e8836e", icon: "#fff4f0", label: "text-coral-text" },
+  { accent: "#4a9e95", icon: "#f1faf8", label: "text-teal-text" },
+  { accent: "#3b8c84", icon: "#f1faf8", label: "text-teal-text" },
 ]
 const TEAL = "#3b8c84"
 const LINE = "#24504c"
+const GLASS = "#1d3a38" // the dark tint inside the blocks
 
 // Each part rises, drops or draws in to its resting state: opacity 1, y 0, a full line.
 const REST: Record<string, number> = { opacity: 1, y: 0, pathLength: 1 }
@@ -262,6 +264,9 @@ function Scene({
           <stop offset="0" stopColor={TEAL} stopOpacity="0.2" />
           <stop offset="1" stopColor={TEAL} stopOpacity="0" />
         </radialGradient>
+        <filter id={`${uid}-lift`} x="-20%" y="-20%" width="140%" height="150%">
+          <feDropShadow dx="0" dy="1.2" stdDeviation="1.2" floodColor="#0b1c1a" floodOpacity="0.35" />
+        </filter>
         <radialGradient id={`${uid}-shadow`}>
           <stop offset="0" stopColor="#13201f" stopOpacity="0.2" />
           <stop offset="1" stopColor="#13201f" stopOpacity="0" />
@@ -362,7 +367,7 @@ function Node({
   platform: Variants
   block: Variants
 }) {
-  const { accent, Icon } = LOOKS[index]
+  const { accent, icon } = LOOKS[index]
   const p = PAD
   const q = BLOCK
   const z0 = BLOCK_Z
@@ -471,25 +476,23 @@ function Node({
             <path
               d={`${pathOf([at(-q, -q, z0), at(q, -q, z0)])} ${pathOf([at(-q, -q, z0), at(-q, q, z0)])} ${pathOf([at(-q, -q, z0), at(-q, -q, z1)])}`}
               stroke={LINE}
-              strokeOpacity="0.2"
+              strokeOpacity="0.32"
               strokeWidth="1"
               fill="none"
             />
-            <polygon
-              points={poly(at(q, -q, z1), at(q, q, z1), at(q, q, z0), at(q, -q, z0))}
-              fill={accent}
-              fillOpacity="0.1"
-            />
-            <polygon
-              points={poly(at(-q, q, z1), at(q, q, z1), at(q, q, z0), at(-q, q, z0))}
-              fill={accent}
-              fillOpacity="0.05"
-            />
-            <polygon
-              points={poly(at(-q, -q, z1), at(q, -q, z1), at(q, q, z1), at(-q, q, z1))}
-              fill={accent}
-              fillOpacity="0.14"
-            />
+            {/* Smoked glass: darkest on the shaded left face, lightest on top, tinted with the layer's colour. */}
+            {(
+              [
+                [poly(at(q, -q, z1), at(q, q, z1), at(q, q, z0), at(q, -q, z0)), 0.24, 0.1],
+                [poly(at(-q, q, z1), at(q, q, z1), at(q, q, z0), at(-q, q, z0)), 0.34, 0.06],
+                [poly(at(-q, -q, z1), at(q, -q, z1), at(q, q, z1), at(-q, q, z1)), 0.14, 0.14],
+              ] as const
+            ).map(([points, dark, tint]) => (
+              <g key={points}>
+                <polygon points={points} fill={GLASS} fillOpacity={dark} />
+                <polygon points={points} fill={accent} fillOpacity={tint} />
+              </g>
+            ))}
             {!reduce && (
               <polygon
                 points={poly(at(-q, -q, z1), at(q, -q, z1), at(q, -q, z0), at(q, q, z0), at(-q, q, z0), at(-q, q, z1))}
@@ -504,16 +507,83 @@ function Node({
             <path
               d={`${pathOf([at(-q, q, z1), at(-q, -q, z1), at(q, -q, z1), at(q, q, z1), at(-q, q, z1), at(-q, q, z0), at(q, q, z0), at(q, -q, z0), at(q, -q, z1)])} ${pathOf([at(q, q, z1), at(q, q, z0)])}`}
               stroke={LINE}
-              strokeOpacity={lifted ? 0.85 : 0.5}
+              strokeOpacity={lifted ? 1 : 0.72}
               strokeWidth="1.2"
               strokeLinejoin="round"
               fill="none"
               style={{ transition: "stroke-opacity .4s" }}
             />
-            <Icon x={cx - 16} y={cy - 16} width={32} height={32} color={accent} strokeWidth={1.6} />
+            <g
+              transform={`translate(${(cx - 32).toFixed(1)} ${(cy - 33).toFixed(1)}) scale(${64 / 48})`}
+              filter={`url(#${uid}-lift)`}
+            >
+              <Glyph index={index} fill={icon} accent={accent} />
+            </g>
           </g>
         </g>
       </motion.g>
+    </g>
+  )
+}
+
+/*
+  The people each layer stands for, drawn on a 48-unit grid: a decision-maker
+  in a tie with an approval check, an operator with a headset and a gear for
+  the workflow, and an adult with a child under a heart for trust and comfort.
+*/
+const SHOULDERS = "M5 42 C5 31.5 11.5 25.5 20 25.5 C28.5 25.5 35 31.5 35 42 Z"
+
+function Badge({ x, y, accent, children }: { x: number; y: number; accent: string; children: ReactNode }) {
+  return (
+    <g>
+      <circle cx={x} cy={y} r="8.5" fill={accent} stroke={GLASS} strokeOpacity="0.9" strokeWidth="2" />
+      {children}
+    </g>
+  )
+}
+
+function Glyph({ index, fill, accent }: { index: number; fill: string; accent: string }) {
+  if (index === 0) {
+    return (
+      <g>
+        <circle cx="20" cy="14" r="7.5" fill={fill} />
+        <path d={SHOULDERS} fill={fill} />
+        <path d="M15.2 26.1 L20 33.5 L24.8 26.1 Z" fill="#fff" />
+        <path d="M18.6 27.4 H21.4 L22.5 36 L20 39 L17.5 36 Z" fill={accent} />
+        <Badge x={36} y={34} accent={accent}>
+          <path d="M32.2 34.2 l2.7 2.7 l5-5.4" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </Badge>
+      </g>
+    )
+  }
+  if (index === 1) {
+    return (
+      <g>
+        <circle cx="20" cy="15" r="7" fill={fill} />
+        <path d={SHOULDERS} fill={fill} />
+        <path d="M11.5 15 a8.5 8.5 0 0 1 17 0" stroke={accent} strokeWidth="2.2" fill="none" />
+        <rect x="9.6" y="12.2" width="3.8" height="6.4" rx="1.7" fill={accent} />
+        <rect x="26.6" y="12.2" width="3.8" height="6.4" rx="1.7" fill={accent} />
+        <path d="M28.4 18.4 q0 4.6 -5.4 4.8" stroke={accent} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+        <circle cx="22.6" cy="23.2" r="1.4" fill={accent} />
+        <rect x="11" y="31" width="6.5" height="3.8" rx="1" fill={accent} fillOpacity="0.85" />
+        <Badge x={36} y={34} accent={accent}>
+          <Settings x={30.5} y={28.5} width={11} height={11} color="#fff" strokeWidth={2.6} />
+        </Badge>
+      </g>
+    )
+  }
+  return (
+    <g>
+      <circle cx="17" cy="13.5" r="6.5" fill={fill} />
+      <path d="M4 42 C4 31.5 9.8 25.5 17 25.5 C24.2 25.5 30 31.5 30 42 Z" fill={fill} />
+      <g stroke={GLASS} strokeOpacity="0.55" strokeWidth="1.6">
+        <circle cx="32" cy="23.5" r="4.8" fill={fill} />
+        <path d="M24.5 42 C24.5 35.2 27.8 31.2 32 31.2 C36.2 31.2 39.5 35.2 39.5 42 Z" fill={fill} />
+      </g>
+      <Badge x={37} y={11} accent={accent}>
+        <path d="M37 15.4 L33.2 11.8 A2.4 2.4 0 0 1 37 9 A2.4 2.4 0 0 1 40.8 11.8 Z" fill="#fff" />
+      </Badge>
     </g>
   )
 }
