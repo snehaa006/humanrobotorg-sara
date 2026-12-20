@@ -65,7 +65,9 @@ Set `VITE_FORM_ENDPOINT` (see `.env.example`) to POST submissions as JSON to a f
 The build is static. It is live on Cloudflare Pages at https://humane-robotics-labs.pages.dev (project `humane-robotics-labs`, production branch `main`). To redeploy:
 
 ```bash
-npm run build && npx wrangler pages deploy dist --project-name humane-robotics-labs --branch main
+npm run build && npx wrangler@4.40.0 pages deploy dist --project-name humane-robotics-labs --branch main
 ```
+
+Wrangler is pinned because newer releases turn `pages` commands into a Workers setup that edits `vite.config.ts` and `package.json`.
 
 `public/_headers` keeps the `*.pages.dev` address out of search results, so only the real domain is indexed. SPA fallbacks are also included for Vercel (`vercel.json`) and Netlify (`public/_redirects`); other hosts need every path rewritten to `/index.html`. `robots.txt`, `sitemap.xml`, `llms.txt` and the social preview image (`og.jpg`) are served from the site root.
