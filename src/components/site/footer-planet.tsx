@@ -73,6 +73,7 @@ const isControl = (target: EventTarget | null) =>
 export function FooterPlanet({ className, replayKey }: { className?: string; replayKey?: string }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const depthRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const shadeRef = useRef<HTMLDivElement>(null)
   const replayRef = useRef<() => void>(() => {})
@@ -81,6 +82,7 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
   useEffect(() => {
     const root = rootRef.current
     const depth = depthRef.current
+    const frame = frameRef.current
     const stage = stageRef.current
     const shade = shadeRef.current
     const surface = root?.parentElement
@@ -149,14 +151,24 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
     /**
      * Parallax that puts the globe behind the footer, as if seen through a
      * window: it lags as the footer scrolls in and shifts against the
-     * pointer. Its layer overhangs the footer by 48px, more than it moves.
+     * pointer. Its layer overhangs the footer by 80px, more than it moves.
+     * The edge shadows shift with it, deepening on the side the globe moves
+     * away from, the way a window's inner edge shows as you look past it.
      */
+    let edge = ""
     const drift = () => {
       const box = root.getBoundingClientRect()
       const shown = clamp01((window.innerHeight - box.top) / Math.min(box.height, window.innerHeight))
-      const x = -leanNow.x * 40
-      const y = -(1 - shown) * 28 - leanNow.y * 26
+      const x = -leanNow.x * 52
+      const y = -(1 - shown) * 40 - leanNow.y * 34
       depth.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`
+      const next = `${(x * 0.6).toFixed(1)}px ${(y * 0.6).toFixed(1)}px`
+      if (frame && next !== edge) {
+        edge = next
+        const [dx, dy] = next.split(" ")
+        frame.style.setProperty("--dx", dx)
+        frame.style.setProperty("--dy", dy)
+      }
     }
 
     /** One frame of the entrance, t from 0 to 1. */
@@ -342,6 +354,8 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
       stage.style.opacity = ""
       shade.style.opacity = ""
       depth.style.transform = ""
+      frame?.style.removeProperty("--dx")
+      frame?.style.removeProperty("--dy")
     }
   }, [reduce])
 
@@ -351,7 +365,7 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
 
   return (
     <div ref={rootRef} aria-hidden="true" className={cn("pointer-events-none", className)}>
-      <div ref={depthRef} className="absolute -inset-12 will-change-transform">
+      <div ref={depthRef} className="absolute -inset-20 will-change-transform">
         <div ref={stageRef} className="size-full origin-bottom will-change-transform" />
         {/* A faint light from the upper left, with the edge and the underside falling into shadow. */}
         <div
@@ -365,21 +379,30 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
       </div>
       {/*
         The window's edges: the footer is cut into the page and the globe sits
-        below it. The top lip catches a little light and casts the deepest
-        shadow; the sides and the bottom fall away more softly.
+        well below it. Each edge has a tight, dark contact shadow and a long
+        soft one; the top lip casts the deepest, and catches a little light,
+        and the bottom edge picks up a faint glow from the globe.
       */}
       <div
+        ref={frameRef}
         className="absolute inset-0"
         style={{
           boxShadow: [
-            "inset 0 1px 0 rgb(255 255 255 / 0.08)",
+            "inset 0 1px 0 rgb(255 255 255 / 0.09)",
+            "inset 0 -1px 0 rgb(110 230 205 / 0.06)",
             "inset 0 0 0 1px rgb(255 255 255 / 0.025)",
-            "inset 0 46px 52px -26px rgb(0 0 0 / 0.95)",
-            "inset 56px 0 72px -36px rgb(0 0 0 / 0.8)",
-            "inset -56px 0 72px -36px rgb(0 0 0 / 0.8)",
-            "inset 0 -40px 60px -30px rgb(0 0 0 / 0.7)",
-            "inset 0 0 180px rgb(0 0 0 / 0.4)",
+            "inset 0 calc(16px + var(--dy, 0px)) 14px -10px rgb(0 0 0 / 0.9)",
+            "inset 0 calc(84px + var(--dy, 0px)) 90px -44px rgb(0 0 0 / 0.95)",
+            "inset calc(14px + var(--dx, 0px)) 0 14px -10px rgb(0 0 0 / 0.8)",
+            "inset calc(var(--side) + var(--dx, 0px)) 0 calc(var(--side) * 1.2) calc(var(--side) * -0.55) rgb(0 0 0 / 0.85)",
+            "inset calc(-14px + var(--dx, 0px)) 0 14px -10px rgb(0 0 0 / 0.8)",
+            "inset calc(var(--side) * -1 + var(--dx, 0px)) 0 calc(var(--side) * 1.2) calc(var(--side) * -0.55) rgb(0 0 0 / 0.85)",
+            "inset 0 calc(-12px + var(--dy, 0px)) 12px -9px rgb(0 0 0 / 0.75)",
+            "inset 0 calc(-72px + var(--dy, 0px)) 90px -44px rgb(0 0 0 / 0.8)",
+            "inset 0 0 260px rgb(0 0 0 / 0.45)",
           ].join(", "),
+          // The side shadows narrow on small screens, so a phone keeps its globe.
+          ["--side" as string]: "clamp(40px, 7vw, 92px)",
         }}
       />
     </div>
