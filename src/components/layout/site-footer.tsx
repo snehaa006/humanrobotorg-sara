@@ -1,7 +1,8 @@
 import { Check, Mail } from "lucide-react"
 import { useState } from "react"
-import { Link } from "react-router"
+import { Link, useLocation } from "react-router"
 import { LinkedInIcon, XIcon } from "@/components/site/brand"
+import { Globe } from "@/components/site/globe"
 import { Reveal } from "@/components/site/motion"
 import { footerNav, site } from "@/data/site"
 import { cn } from "@/lib/utils"
@@ -56,10 +57,11 @@ export function CopyEmailIcon() {
 const year = new Date().getFullYear()
 
 export function SiteFooter() {
+  const { pathname } = useLocation()
   return (
     <footer className="border-t border-rule-light bg-ink text-dark-text">
       <div className="container-ihr py-14 md:py-16">
-        <Reveal className="grid gap-12 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr] md:gap-10">
+        <Reveal className="grid gap-12 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr] md:gap-10 lg:grid-cols-[1.3fr_0.8fr_0.95fr_1.25fr]">
           <div className="sm:col-span-2 md:col-span-1">
             <Link to="/" aria-label="Humane Robotics Labs home" className="inline-flex rounded-sm">
               <img src={logoWhite} alt="Humane Robotics Labs" width={263} height={30} className="h-[30px] w-auto" />
@@ -102,6 +104,11 @@ export function SiteFooter() {
               </ul>
             </nav>
           ))}
+          <Globe
+            intro
+            replayKey={pathname}
+            className="mx-auto max-w-[300px] sm:col-span-2 md:col-span-3 lg:col-span-1 lg:-my-12 lg:mr-0 lg:max-w-[380px]"
+          />
         </Reveal>
         <div className="mt-12 flex flex-col gap-3 border-t border-rule-light pt-6 text-[12px] text-dark-muted md:flex-row md:items-center md:justify-between">
           <p className="m-0">© {year} Humane Robotics Labs. All rights reserved.</p>
