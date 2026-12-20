@@ -9,12 +9,41 @@ const THETA = 0.78 // centres the footer on the corridor's latitudes
 const THETA_RANGE = [0.15, 1.35] // how far a drag can tip the globe
 const FACING = phiFor(-34) // the North Atlantic: Boston on the left, London and Europe on the right
 const SPIN = 0.000032 // radians per millisecond, about one turn every three minutes
-const BRIGHTNESS = 0.55
-// Lit a little below full dark, so the oceans shade like a sphere: lightest
-// where the globe faces you, falling to the footer's ink at the rim.
-const SURFACE = [0.58, 0.97, 0.93] as [number, number, number]
-const DARK = 0.88
+type RGB = [number, number, number]
+
+const BRIGHTNESS = 1.3
+// Deep oceans with mint land. Lit a touch below full dark, so the oceans
+// still shade like a sphere: lightest where the globe faces you.
+const SURFACE: RGB = [0.42, 0.98, 0.86]
+const DARK = 0.96
 const MARKERS = 0.5
+// The dots glow a little, as if lit from within.
+const GLOW = "saturate(1.3) drop-shadow(0 0 4px rgb(110 235 205 / 0.45))"
+
+const ROUTE: RGB = [0.62, 0.45, 0.4] // the corridor arcs at rest
+const PULSE: RGB = [1, 0.97, 0.93] // light travelling along them
+const PULSE_MS = 2600 // one crossing
+const PULSE_LENGTH = 0.22 // of the arc
+const PULSE_EVERY = 5200 // between crossings on the same route
+
+/** The corridor arcs in their resting colour, drawn up to `progress`. */
+const routes = (progress: number) => corridorArcs(progress).map((arc) => ({ ...arc, color: ROUTE }))
+
+/** A short bright pulse on each route, staggered so they never cross in step. */
+function pulses(now: number) {
+  return corridorArcs(1).flatMap((arc, i) => {
+    const t = ((now + i * 1370) % PULSE_EVERY) / PULSE_MS
+    if (t >= 1) return []
+    const head = easeInOut(t) * (1 + PULSE_LENGTH)
+    const from = Math.max(0, head - PULSE_LENGTH)
+    const to = Math.min(1, head)
+    return to - from > 0.01 ? [{ ...arc, color: PULSE, progress: [from, to] as [number, number] }] : []
+  })
+}
+
+/** City markers breathing gently, each in its own time. */
+const breathing = (now: number) =>
+  corridorMarkers(MARKERS).map((marker, i) => ({ ...marker, size: marker.size * (1 + 0.22 * Math.sin(now / 620 + i * 1.7)) }))
 
 /**
  * The globe for a footer of this size. Its disc is a touch larger than the
@@ -92,7 +121,7 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
         ...globeLook,
         baseColor: SURFACE,
         dark: DARK,
-        diffuse: 1.6,
+        diffuse: 1.5,
         opacity: 1,
         devicePixelRatio: dpr,
         width: w,
@@ -105,8 +134,8 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
         scale: playIntro ? spot.flatScale : spot.scale,
         flatten: playIntro ? 1 : 0,
         markers: corridorMarkers(playIntro ? 0 : MARKERS),
-        arcs: playIntro ? [] : corridorArcs(1),
-        arcWidth: 0.12,
+        arcs: playIntro ? [] : routes(1),
+        arcWidth: 0.14,
         arcHeight: 0.2,
       })
     } catch {
@@ -117,6 +146,7 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
     // The light and the rim, laid over the globe and sized to it.
     const sizeShade = () => root.style.setProperty("--globe-r", `${spot.radius.toFixed(1)}px`)
     sizeShade()
+    canvas.style.filter = GLOW
     surface.style.cursor = "grab"
     surface.style.touchAction = "pan-y"
 
@@ -139,7 +169,7 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
         mapBrightness: BRIGHTNESS + 0.8 * flare,
         markers: corridorMarkers(MARKERS * pop),
         // An arc with nothing drawn yet still leaves a sliver, so leave them out.
-        arcs: draw > 0 ? corridorArcs(draw) : [],
+        arcs: draw > 0 ? routes(draw) : [],
       })
       const lie = 1 - stand
       stage.style.opacity = String(clamp01(t / 0.1))
@@ -175,6 +205,7 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
           y: leanNow.y + (lean.y - leanNow.y) * follow,
         }
         render()
+        globe.update({ arcs: [...routes(1), ...pulses(now)], markers: breathing(now) })
       }
       if (visible && !(reduce && introDone)) raf = requestAnimationFrame(tick)
     }
@@ -208,7 +239,13 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
       press = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp }
       vPhi = 0
       vTheta = 0
-      if (e.pointerType === "mouse") e.preventDefault() // a drag, not a text selection
+      // A drag, not a text selection. Safari selects even when pointerdown is cancelled.
+      if (e.pointerType === "mouse") e.preventDefault()
+      surface.style.userSelect = "none"
+      surface.style.webkitUserSelect = "none"
+    }
+    const onSelectStart = (e: Event) => {
+      if (press) e.preventDefault()
     }
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "mouse" && !dragging && !reduce) {
@@ -239,6 +276,8 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
       if (!press || e.pointerId !== press.id) return
       const still = e.timeStamp - press.at
       press = null
+      surface.style.userSelect = ""
+      surface.style.webkitUserSelect = ""
       if (!dragging) return
       dragging = false
       surface.style.cursor = "grab"
@@ -257,6 +296,7 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
     surface.addEventListener("pointerup", onUp)
     surface.addEventListener("pointercancel", onUp)
     surface.addEventListener("pointerleave", onLeave)
+    surface.addEventListener("selectstart", onSelectStart)
 
     if (playIntro) introFrame(0)
 
@@ -283,6 +323,9 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
       surface.removeEventListener("pointerup", onUp)
       surface.removeEventListener("pointercancel", onUp)
       surface.removeEventListener("pointerleave", onLeave)
+      surface.removeEventListener("selectstart", onSelectStart)
+      surface.style.userSelect = ""
+      surface.style.webkitUserSelect = ""
       surface.style.cursor = ""
       surface.style.touchAction = ""
       globe?.destroy()
@@ -300,13 +343,13 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
   return (
     <div ref={rootRef} aria-hidden="true" className={cn("pointer-events-none", className)}>
       <div ref={stageRef} className="size-full origin-bottom will-change-transform" />
-      {/* Light from the upper left and a rim falling into shadow: the sphere's depth. */}
+      {/* A cool light from the upper left, a warm rim at the lower right, the edge and the underside in shadow. */}
       <div
         ref={shadeRef}
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle calc(var(--globe-r) * 0.95) at 30% 18%, rgb(150 232 215 / 0.11), transparent 70%), radial-gradient(circle var(--globe-r) at 50% 50%, transparent 35%, rgb(3 9 9 / 0.75) 100%)",
+            "radial-gradient(circle calc(var(--globe-r) * 1.1) at 30% 18%, rgb(110 230 205 / 0.24), transparent 70%), radial-gradient(circle calc(var(--globe-r) * 0.8) at 92% 105%, rgb(240 150 120 / 0.14), transparent 70%), radial-gradient(circle var(--globe-r) at 50% 50%, transparent 40%, rgb(3 9 9 / 0.7) 100%), linear-gradient(to bottom, transparent 62%, rgb(5 13 12 / 0.55))",
         }}
       />
     </div>

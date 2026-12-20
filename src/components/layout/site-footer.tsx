@@ -61,7 +61,8 @@ export function SiteFooter() {
   return (
     <footer className="relative isolate overflow-hidden border-t border-rule-light bg-ink text-dark-text">
       <FooterPlanet replayKey={pathname} className="absolute inset-0 -z-10" />
-      <div className="container-ihr relative py-14 md:py-16">
+      {/* A soft dark halo keeps the text clear of the glowing land behind it. */}
+      <div className="container-ihr relative py-14 [text-shadow:0_1px_12px_rgb(6_16_15/0.9)] md:py-16">
         <Reveal className="grid gap-12 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr] md:gap-10">
           <div className="sm:col-span-2 md:col-span-1">
             <Link to="/" aria-label="Humane Robotics Labs home" className="inline-flex rounded-sm">
