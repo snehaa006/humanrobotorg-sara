@@ -91,11 +91,13 @@ const GRID_LINES = (() => {
 
 const PERIOD = 6 // seconds for one light to cross the scene; two run at once
 
-const LOOKS: { accent: string; Icon: LucideIcon }[] = [
-  { accent: "#f2937e", Icon: FileSignature },
-  { accent: "#7fd1c7", Icon: Workflow },
-  { accent: "#58a6a6", Icon: HeartHandshake },
+const LOOKS: { accent: string; label: string; Icon: LucideIcon }[] = [
+  { accent: "#e8836e", label: "text-coral-text", Icon: FileSignature },
+  { accent: "#4a9e95", label: "text-teal-text", Icon: Workflow },
+  { accent: "#2f6f69", label: "text-teal-text", Icon: HeartHandshake },
 ]
+const TEAL = "#3b8c84"
+const LINE = "#24504c"
 
 // Each part rises, drops or draws in to its resting state: opacity 1, y 0, a full line.
 const REST: Record<string, number> = { opacity: 1, y: 0, pathLength: 1 }
@@ -107,7 +109,7 @@ const reveal = (hidden: Record<string, number>, delay: number, duration = 0.9): 
   },
 })
 
-/** On phones each card shows its own block, cut from the same scene. */
+/** On phones each layer shows its own block, cut from the same scene. */
 const windowFor = (i: number) => {
   const [x] = iso(...NODES[i])
   return `${(x - 210).toFixed(1)} 28 420 272`
@@ -138,19 +140,12 @@ export function LayerFlow({ layers, ids }: { layers: readonly Layer[]; ids: read
   }
 
   return (
-    <div
-      onPointerMove={track}
-      onPointerLeave={release}
-      className="relative isolate overflow-hidden rounded-panel bg-dark text-paper"
-    >
-      {/* A glow behind the blocks and a faint beam of light across the scene. */}
+    <div onPointerMove={track} onPointerLeave={release} className="relative isolate">
+      {/* A faint teal light behind the blocks. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background:
-            "radial-gradient(55% 60% at 50% 32%, rgb(59 140 132 / 0.2), transparent 70%), linear-gradient(118deg, transparent 34%, rgb(127 209 199 / 0.07) 46%, transparent 58%)",
-        }}
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70%]"
+        style={{ background: "radial-gradient(50% 60% at 50% 45%, rgb(59 140 132 / 0.09), transparent 70%)" }}
       />
 
       <motion.div aria-hidden="true" className="max-md:hidden" style={{ rotateX, rotateY, transformPerspective: 1400 }}>
@@ -160,7 +155,7 @@ export function LayerFlow({ layers, ids }: { layers: readonly Layer[]; ids: read
       <Stagger
         as="ol"
         gap={0.12}
-        className="m-0 grid list-none gap-3 p-0 px-5 pb-5 md:grid-cols-3 md:gap-4 md:px-8 md:pb-8"
+        className="m-0 grid list-none gap-10 p-0 md:mt-2 md:grid-cols-3 md:gap-4 md:px-8"
       >
         {layers.map((layer, i) => (
           <StaggerItem
@@ -169,29 +164,26 @@ export function LayerFlow({ layers, ids }: { layers: readonly Layer[]; ids: read
             id={ids[i]}
             onPointerEnter={() => setActive(i)}
             onPointerLeave={() => setActive(null)}
-            className={cn(
-              "scroll-mt-24 overflow-hidden rounded-soft border p-[22px] transition-colors duration-300",
-              active === i ? "border-white/25 bg-white/[0.07]" : "border-white/10 bg-white/[0.035]",
-            )}
+            className="scroll-mt-24"
           >
             <Scene
               uid={`${uid}-${i}`}
               viewBox={windowFor(i)}
-              className="-mx-[22px] -mt-[22px] mb-2 w-[calc(100%+44px)] max-w-none md:hidden"
+              className="mb-3 md:hidden"
               active={active}
               onActive={setActive}
               reduce={!!reduce}
             />
-            <p className="eyebrow m-0 flex items-center gap-2" style={{ color: LOOKS[i].accent }}>
+            <p className={cn("eyebrow m-0 flex items-center gap-2", LOOKS[i].label)}>
               <span
                 aria-hidden="true"
-                className="size-1.5 rounded-full"
-                style={{ background: LOOKS[i].accent, boxShadow: `0 0 10px ${LOOKS[i].accent}` }}
+                className={cn("size-1.5 rounded-full transition-transform duration-300", active === i && "scale-150")}
+                style={{ background: LOOKS[i].accent, boxShadow: `0 0 8px ${LOOKS[i].accent}` }}
               />
               Layer {i + 1}
             </p>
-            <h3 className="mt-2.5 mb-2 text-[20px] leading-tight font-semibold text-paper">{layer.name}</h3>
-            <p className="m-0 text-[15px] leading-[1.5] text-dark-text">{layer.long}</p>
+            <h3 className="mt-2.5 mb-2 text-[20px] leading-tight font-semibold">{layer.name}</h3>
+            <p className="m-0 max-w-[36ch] text-[15px] leading-[1.5] text-ink-2">{layer.long}</p>
           </StaggerItem>
         ))}
       </Stagger>
@@ -215,6 +207,8 @@ function Scene({
   onActive: (i: number | null) => void
   reduce: boolean
 }) {
+  // Fades are fitted to what this view shows, so no edge ends abruptly.
+  const [vx, vy, vw, vh] = viewBox.split(" ").map(Number)
   return (
     <motion.svg
       aria-hidden="true"
@@ -235,29 +229,47 @@ function Scene({
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
         <mask id={`${uid}-floor`}>
-          <ellipse cx={CX} cy={CY + 10} rx={W * 0.55} ry={H * 0.62} fill={`url(#${uid}-fade)`} />
+          <ellipse cx={vx + vw / 2} cy={vy + vh * 0.55} rx={vw * 0.52} ry={vh * 0.46} fill={`url(#${uid}-fade)`} />
+        </mask>
+        {/* The trace fades out toward the view's sides and foot instead of stopping. */}
+        <linearGradient id={`${uid}-ends`} gradientUnits="userSpaceOnUse" x1={vx} y1="0" x2={vx + vw} y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.1" stopColor="#fff" />
+          <stop offset="0.9" stopColor="#fff" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`${uid}-foot`} gradientUnits="userSpaceOnUse" x1="0" y1={vy} x2="0" y2={vy + vh}>
+          <stop offset="0.8" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <mask id={`${uid}-sides`} maskUnits="userSpaceOnUse" x={vx} y={vy} width={vw} height={vh}>
+          <rect x={vx} y={vy} width={vw} height={vh} fill={`url(#${uid}-ends)`} />
+          <rect x={vx} y={vy} width={vw} height={vh} fill={`url(#${uid}-foot)`} />
         </mask>
         <radialGradient id={`${uid}-spark`}>
-          <stop offset="0" stopColor="#fff" />
-          <stop offset="0.25" stopColor="#c9f2ec" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#7fd1c7" stopOpacity="0" />
+          <stop offset="0.2" stopColor={TEAL} stopOpacity="0.5" />
+          <stop offset="1" stopColor={TEAL} stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`${uid}-tail`} x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#7fd1c7" stopOpacity="0" />
-          <stop offset="1" stopColor="#e6fffb" stopOpacity="0.9" />
+          <stop offset="0" stopColor={TEAL} stopOpacity="0" />
+          <stop offset="1" stopColor={TEAL} stopOpacity="0.85" />
         </linearGradient>
         <linearGradient id={`${uid}-beam`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#7fd1c7" stopOpacity="0.32" />
-          <stop offset="1" stopColor="#7fd1c7" stopOpacity="0.02" />
+          <stop offset="0" stopColor={TEAL} stopOpacity="0.22" />
+          <stop offset="1" stopColor={TEAL} stopOpacity="0.03" />
         </linearGradient>
         <radialGradient id={`${uid}-core`}>
-          <stop offset="0" stopColor="#7fd1c7" stopOpacity="0.32" />
-          <stop offset="1" stopColor="#7fd1c7" stopOpacity="0" />
+          <stop offset="0" stopColor={TEAL} stopOpacity="0.2" />
+          <stop offset="1" stopColor={TEAL} stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${uid}-shadow`}>
+          <stop offset="0" stopColor="#13201f" stopOpacity="0.2" />
+          <stop offset="1" stopColor="#13201f" stopOpacity="0" />
         </radialGradient>
       </defs>
 
       <motion.g variants={reveal({ opacity: 0 }, 0, 1.2)} mask={`url(#${uid}-floor)`}>
-        <path d={GRID_LINES} stroke="#58a6a6" strokeOpacity="0.1" strokeWidth="1" fill="none" />
+        <path d={GRID_LINES} stroke="#13201f" strokeOpacity="0.08" strokeWidth="1" fill="none" />
       </motion.g>
 
       {STUBS.map((stub, i) => {
@@ -265,18 +277,19 @@ function Scene({
         const [ex, ey] = pts[pts.length - 1]
         return (
           <motion.g key={i} variants={reveal({ opacity: 0 }, 1.2 + i * 0.1)}>
-            <path d={pathOf(pts)} stroke="#58a6a6" strokeOpacity="0.35" strokeWidth="1.5" fill="none" />
-            <circle cx={ex} cy={ey} r="4" fill="#0f1d1c" stroke="#58a6a6" strokeOpacity="0.6" strokeWidth="1.5" />
+            <path d={pathOf(pts)} stroke={TEAL} strokeOpacity="0.35" strokeWidth="1.5" fill="none" />
+            <circle cx={ex} cy={ey} r="4" fill="#f2f2f2" stroke={TEAL} strokeOpacity="0.7" strokeWidth="1.5" />
           </motion.g>
         )
       })}
 
       {/* The trace: a soft glow under a bright line. */}
+      <g mask={`url(#${uid}-sides)`}>
       <motion.path
         d={ROUTE_D}
         variants={reveal({ opacity: 0, pathLength: 0 }, 0.3, 1.8)}
         stroke={`url(#${uid}-trace)`}
-        strokeOpacity="0.18"
+        strokeOpacity="0.14"
         strokeWidth="8"
         strokeLinejoin="round"
         fill="none"
@@ -285,7 +298,7 @@ function Scene({
         d={ROUTE_D}
         variants={reveal({ opacity: 0, pathLength: 0 }, 0.3, 1.8)}
         stroke={`url(#${uid}-trace)`}
-        strokeOpacity="0.75"
+        strokeOpacity="0.9"
         strokeWidth="2"
         strokeLinejoin="round"
         fill="none"
@@ -298,12 +311,13 @@ function Scene({
             <g key={lag}>
               <rect x="-34" y="-1.25" width="34" height="2.5" rx="1.25" fill={`url(#${uid}-tail)`} />
               <circle r="13" fill={`url(#${uid}-spark)`} />
-              <circle r="3.2" fill="#fff" />
+              <circle r="3.6" fill="#fff" stroke={TEAL} strokeWidth="1.6" />
               <animateMotion dur={`${PERIOD}s`} begin={`${-lag}s`} repeatCount="indefinite" rotate="auto" path={ROUTE_D} />
             </g>
           ))}
         </motion.g>
       )}
+      </g>
 
       {NODES.map(([nx, ny], i) => (
         <Node
@@ -377,12 +391,12 @@ function Node({
     <g onPointerEnter={onEnter} onPointerLeave={onLeave}>
       <motion.g variants={platform}>
         {/* Shadow and glow on the floor. */}
-        <ellipse cx={iso(x, y)[0]} cy={iso(x, y)[1] + 6} rx={p * 2.1} ry={p * 1.15} fill={`url(#${uid}-core)`} />
-        <polygon points={poly(at(p, -p, PAD_H), at(p, p, PAD_H), at(p, p, 0), at(p, -p, 0))} fill="#11302d" />
-        <polygon points={poly(at(-p, p, PAD_H), at(p, p, PAD_H), at(p, p, 0), at(-p, p, 0))} fill="#0b2220" />
+        <ellipse cx={iso(x, y)[0]} cy={iso(x, y)[1] + 10} rx={p * 2} ry={p * 1.05} fill={`url(#${uid}-shadow)`} />
+        <polygon points={poly(at(p, -p, PAD_H), at(p, p, PAD_H), at(p, p, 0), at(p, -p, 0))} fill="#dfe7e5" />
+        <polygon points={poly(at(-p, p, PAD_H), at(p, p, PAD_H), at(p, p, 0), at(-p, p, 0))} fill="#ccd8d6" />
         <polygon
           points={poly(at(-p, -p, PAD_H), at(p, -p, PAD_H), at(p, p, PAD_H), at(-p, p, PAD_H))}
-          fill="#1a3b38"
+          fill="#ffffff"
           stroke={accent}
           strokeOpacity={lifted ? 0.95 : 0.55}
           strokeWidth="1.25"
@@ -392,7 +406,7 @@ function Node({
           points={poly(at(-p + 12, -p + 12, PAD_H), at(p - 12, -p + 12, PAD_H), at(p - 12, p - 12, PAD_H), at(-p + 12, p - 12, PAD_H))}
           fill="none"
           stroke={accent}
-          strokeOpacity="0.22"
+          strokeOpacity="0.3"
           strokeWidth="1"
         />
         {/* The platform's top edge catching the light as it passes. */}
@@ -400,7 +414,7 @@ function Node({
           <polygon
             points={poly(at(-p, -p, PAD_H), at(p, -p, PAD_H), at(p, p, PAD_H), at(-p, p, PAD_H))}
             fill={accent}
-            fillOpacity="0.16"
+            fillOpacity="0.12"
             stroke={accent}
             strokeWidth="2"
             opacity="0"
@@ -412,7 +426,7 @@ function Node({
           transform={`matrix(${C} ${S} 0 1 ${labelX.toFixed(1)} ${labelY.toFixed(1)})`}
           className="max-md:hidden"
           fill={accent}
-          fillOpacity="0.8"
+          fillOpacity="0.95"
           fontFamily="var(--font-mono)"
           fontSize="9"
           letterSpacing="2"
@@ -456,31 +470,31 @@ function Node({
             {/* The edges at the back, seen through the glass. */}
             <path
               d={`${pathOf([at(-q, -q, z0), at(q, -q, z0)])} ${pathOf([at(-q, -q, z0), at(-q, q, z0)])} ${pathOf([at(-q, -q, z0), at(-q, -q, z1)])}`}
-              stroke="#d8f3ef"
-              strokeOpacity="0.22"
+              stroke={LINE}
+              strokeOpacity="0.2"
               strokeWidth="1"
               fill="none"
             />
             <polygon
               points={poly(at(q, -q, z1), at(q, q, z1), at(q, q, z0), at(q, -q, z0))}
               fill={accent}
-              fillOpacity="0.12"
+              fillOpacity="0.1"
             />
             <polygon
               points={poly(at(-q, q, z1), at(q, q, z1), at(q, q, z0), at(-q, q, z0))}
               fill={accent}
-              fillOpacity="0.06"
+              fillOpacity="0.05"
             />
             <polygon
               points={poly(at(-q, -q, z1), at(q, -q, z1), at(q, q, z1), at(-q, q, z1))}
               fill={accent}
-              fillOpacity="0.2"
+              fillOpacity="0.14"
             />
             {!reduce && (
               <polygon
                 points={poly(at(-q, -q, z1), at(q, -q, z1), at(q, -q, z0), at(q, q, z0), at(-q, q, z0), at(-q, q, z1))}
                 fill={accent}
-                fillOpacity="0.28"
+                fillOpacity="0.2"
                 opacity="0"
               >
                 {flash(1)}
@@ -489,8 +503,8 @@ function Node({
             {/* The front edges. */}
             <path
               d={`${pathOf([at(-q, q, z1), at(-q, -q, z1), at(q, -q, z1), at(q, q, z1), at(-q, q, z1), at(-q, q, z0), at(q, q, z0), at(q, -q, z0), at(q, -q, z1)])} ${pathOf([at(q, q, z1), at(q, q, z0)])}`}
-              stroke="#e6fffb"
-              strokeOpacity={lifted ? 0.9 : 0.6}
+              stroke={LINE}
+              strokeOpacity={lifted ? 0.85 : 0.5}
               strokeWidth="1.2"
               strokeLinejoin="round"
               fill="none"
