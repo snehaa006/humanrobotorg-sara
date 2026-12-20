@@ -54,6 +54,8 @@ const BLOCK_Z = PAD_H + PED_H + 3
 /* The tube: in from the left, a rise and a dip between the blocks with wide
    rounded bends, and out to the right. */
 const BEND = 64
+/** How far a box rises on hover: enough to clear the figure inside it. */
+const LIFT = 122
 const ROUTE: [number, number][] = [
   [-STEP - 480, STEP],
   NODES[0],
@@ -136,10 +138,38 @@ const GRID_LINES = (() => {
 const PERIOD = 6.6 // seconds for one light to cross the scene; three run at once
 const LIGHTS = 3
 
+/*
+  Each layer is a watercolour wash of the hero ribbon's two tints, mint and
+  peach: `wash` runs from the faint tint at the top to the strong one below.
+*/
 const LOOKS = [
-  { accent: "#e8836e", deep: "#b2513c", pill: "rgb(242 147 126 / 0.2)", ink: "#b2513c", tag: "L_01 // BUYERS", lane: "BUYERS" },
-  { accent: "#58a6a6", deep: "#2f6d68", pill: "rgb(88 166 166 / 0.16)", ink: "#337871", tag: "L_02 // STAFF", lane: "STAFF" },
-  { accent: "#3b8c84", deep: "#24504c", pill: "rgb(59 140 132 / 0.2)", ink: "#24504c", tag: "L_03 // USERS", lane: "USERS" },
+  {
+    accent: "#ee9a85",
+    deep: "#b2513c",
+    wash: ["#cfe6e2", "#f19f8a"],
+    pill: "rgb(242 147 126 / 0.2)",
+    ink: "#b2513c",
+    tag: "L_01 // BUYERS",
+    lane: "BUYERS",
+  },
+  {
+    accent: "#7fb9b2",
+    deep: "#2f6d68",
+    wash: ["#f7c6b8", "#8fc4bd"],
+    pill: "rgb(88 166 166 / 0.16)",
+    ink: "#337871",
+    tag: "L_02 // STAFF",
+    lane: "STAFF",
+  },
+  {
+    accent: "#5fa39b",
+    deep: "#24504c",
+    wash: ["#f9d8ce", "#5fa79e"],
+    pill: "rgb(59 140 132 / 0.2)",
+    ink: "#24504c",
+    tag: "L_03 // USERS",
+    lane: "USERS",
+  },
 ]
 
 // Each part rises, drops or draws in to its resting state: opacity 1, y 0, a full line.
@@ -259,12 +289,12 @@ function Scene({
     >
       <defs>
         <linearGradient id={`${uid}-tube`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W} y2="0">
-          {/* Coral turns to teal through pale tints of both, not through grey. */}
-          <stop offset="0.22" stopColor={LOOKS[0].accent} />
-          <stop offset="0.3" stopColor="#f0b9a9" />
-          <stop offset="0.37" stopColor="#a8d0cc" />
-          <stop offset="0.45" stopColor={LOOKS[1].accent} />
-          <stop offset="0.82" stopColor={LOOKS[2].accent} />
+          {/* Peach melts into mint through a pale, almost white middle, like the hero ribbon. */}
+          <stop offset="0.18" stopColor="#f2a590" />
+          <stop offset="0.33" stopColor="#f8d6cc" />
+          <stop offset="0.42" stopColor="#d7ebe7" />
+          <stop offset="0.6" stopColor="#9ccac4" />
+          <stop offset="0.85" stopColor="#6fb0a8" />
         </linearGradient>
         <radialGradient id={`${uid}-fade`}>
           <stop offset="0.3" stopColor="#fff" />
@@ -300,19 +330,25 @@ function Scene({
         <filter id={`${uid}-lift`} x="-20%" y="-20%" width="140%" height="150%">
           <feDropShadow dx="0" dy="1.2" stdDeviation="1.2" floodColor="#0b1c1a" floodOpacity="0.28" />
         </filter>
-        {LOOKS.map(({ accent }, i) => (
+        <filter id={`${uid}-bleed`} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="16" />
+        </filter>
+        {LOOKS.map(({ accent, wash: [faint, strong] }, i) => (
           <g key={i}>
-            <linearGradient id={`${uid}-glass-${i}`} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor={accent} stopOpacity="0.34" />
-              <stop offset="1" stopColor={accent} stopOpacity="0.12" />
+            {/* Glass: one tint bleeding into the other through a pale sheen. */}
+            <linearGradient id={`${uid}-glass-${i}`} x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stopColor={faint} stopOpacity="0.95" />
+              <stop offset="0.45" stopColor="#fff" stopOpacity="0.3" />
+              <stop offset="1" stopColor={strong} stopOpacity="0.9" />
             </linearGradient>
-            <linearGradient id={`${uid}-deck-${i}`} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor={accent} stopOpacity="0.05" />
-              <stop offset="1" stopColor={accent} stopOpacity="0.2" />
+            <linearGradient id={`${uid}-side-${i}`} x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stopColor={strong} stopOpacity="0.5" />
+              <stop offset="1" stopColor={faint} stopOpacity="0.45" />
             </linearGradient>
-            <linearGradient id={`${uid}-beam-${i}`} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor={accent} stopOpacity="0" />
-              <stop offset="1" stopColor={accent} stopOpacity="0.26" />
+            <linearGradient id={`${uid}-deck-${i}`} x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stopColor={faint} stopOpacity="0.35" />
+              <stop offset="0.5" stopColor="#fff" stopOpacity="0.1" />
+              <stop offset="1" stopColor={strong} stopOpacity="0.3" />
             </linearGradient>
             <radialGradient id={`${uid}-halo-${i}`}>
               <stop offset="0" stopColor={accent} stopOpacity="0.28" />
@@ -342,8 +378,8 @@ function Scene({
       {/* The tube: a wide soft glow, a coloured body and a bright core. */}
       <g mask={`url(#${uid}-sides)`}>
         {[
-          { width: 16, opacity: 0.14 },
-          { width: 6, opacity: 0.55 },
+          { width: 20, opacity: 0.3 },
+          { width: 8, opacity: 0.8 },
         ].map(({ width, opacity }) => (
           <motion.path
             key={width}
@@ -360,8 +396,8 @@ function Scene({
           d={ROUTE_D}
           variants={reveal({ opacity: 0, pathLength: 0 }, 0.3, 1.8)}
           stroke="#fff"
-          strokeOpacity="0.85"
-          strokeWidth="1.4"
+          strokeOpacity="0.95"
+          strokeWidth="1.8"
           fill="none"
         />
 
@@ -446,7 +482,12 @@ function Node({
   platform: Variants
   block: Variants
 }) {
-  const { accent, deep, tag } = LOOKS[index]
+  const {
+    accent,
+    deep,
+    tag,
+    wash: [faint, strong],
+  } = LOOKS[index]
   const p = PAD
   const q = BLOCK
   const z0 = BLOCK_Z
@@ -476,22 +517,32 @@ function Node({
   )
 
   const orbit = flatCircle(x, y, z0 + q * 0.55, q * 1.6)
-  const [, topY] = at(-q, -q, z1)
-  const [, deckY] = at(0, 0, z1)
 
   return (
     <g onPointerEnter={onEnter} onPointerLeave={onLeave}>
+      {/* Keeps the hover steady while the box rises out from under the pointer. */}
+      <rect
+        x={cx - PLATE * 1.75}
+        y={cy - 2 * q - LIFT}
+        width={PLATE * 3.5}
+        height={at(0, 0, 0)[1] + PLATE - (cy - 2 * q - LIFT)}
+        fill="transparent"
+      />
       <motion.g variants={platform}>
         <ellipse cx={at(0, 0, 0)[0]} cy={at(0, 0, 0)[1] + 12} rx={PLATE * 2} ry={PLATE * 1.05} fill={`url(#${uid}-shadow)`} />
-        <ellipse cx={at(0, 0, 0)[0]} cy={at(0, 0, 0)[1] + 4} rx={PLATE * 1.9} ry={PLATE * 1} fill={`url(#${uid}-halo-${index})`} />
+        {/* Watercolour pools on the floor: the two tints bleeding into each other. */}
+        <g filter={`url(#${uid}-bleed)`}>
+          <ellipse cx={at(0, 0, 0)[0] - PLATE * 0.55} cy={at(0, 0, 0)[1] - 6} rx={PLATE * 1.15} ry={PLATE * 0.55} fill={faint} fillOpacity="0.7" />
+          <ellipse cx={at(0, 0, 0)[0] + PLATE * 0.5} cy={at(0, 0, 0)[1] + 14} rx={PLATE * 1.2} ry={PLATE * 0.6} fill={strong} fillOpacity="0.4" />
+        </g>
         {/* A thin plate on the floor, larger than the platform. */}
         <polygon points={deck(PLATE, 0)} fill={accent} fillOpacity="0.06" stroke={accent} strokeOpacity="0.5" strokeWidth="1.2" />
 
         {/* The platform: white, washed with the layer's colour, with glowing edges. */}
         <polygon points={right(p, 0, PAD_H)} fill="#fff" />
-        <polygon points={right(p, 0, PAD_H)} fill={accent} fillOpacity="0.18" />
+        <polygon points={right(p, 0, PAD_H)} fill={faint} fillOpacity="0.45" />
         <polygon points={left(p, 0, PAD_H)} fill="#fff" />
-        <polygon points={left(p, 0, PAD_H)} fill={accent} fillOpacity="0.32" />
+        <polygon points={left(p, 0, PAD_H)} fill={`url(#${uid}-side-${index})`} />
         <polygon points={deck(p, PAD_H)} fill="#fff" />
         <polygon points={deck(p, PAD_H)} fill={`url(#${uid}-deck-${index})`} />
         <path d={edges(p, 0, PAD_H)} stroke={accent} strokeOpacity="0.22" strokeWidth="5" strokeLinejoin="round" fill="none" />
@@ -537,62 +588,47 @@ function Node({
       </motion.g>
 
       <motion.g variants={block}>
-        <g
-          style={{
-            transform: lifted ? "translateY(-12px)" : "translateY(0)",
-            transition: "transform .5s cubic-bezier(.22,1,.36,1)",
-          }}
-        >
-          <g>
-            {!reduce && (
-              <animateTransform
-                attributeName="transform"
-                type="translate"
-                values="0 0;0 -6;0 0"
-                keyTimes="0;0.5;1"
-                calcMode="spline"
-                keySplines=".45 0 .55 1;.45 0 .55 1"
-                dur="5s"
-                begin={`${-index * 1.6}s`}
-                repeatCount="indefinite"
-              />
-            )}
-            {/* A beam of light rising out of the block. */}
-            {[
-              { width: 64, opacity: 0.35 },
-              { width: 26, opacity: 0.6 },
-              { width: 2, opacity: 1 },
-            ].map(({ width, opacity }) => (
-              <rect
-                key={width}
-                x={cx - width / 2}
-                y={topY - 140}
-                width={width}
-                height={deckY - topY + 140}
-                fill={`url(#${uid}-beam-${index})`}
-                opacity={opacity}
-              />
-            ))}
-            <path
-              d={`M${(orbit.cx - orbit.rx).toFixed(1)} ${orbit.cy.toFixed(1)} A${orbit.rx.toFixed(1)} ${orbit.ry.toFixed(1)} 0 0 1 ${(orbit.cx + orbit.rx).toFixed(1)} ${orbit.cy.toFixed(1)}`}
-              stroke={accent}
-              strokeOpacity="0.45"
-              strokeWidth="1.3"
-              fill="none"
+        <g>
+          {!reduce && (
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0 0;0 -6;0 0"
+              keyTimes="0;0.5;1"
+              calcMode="spline"
+              keySplines=".45 0 .55 1;.45 0 .55 1"
+              dur="5s"
+              begin={`${-index * 1.6}s`}
+              repeatCount="indefinite"
             />
-            <circle cx={cx} cy={cy} r={q * 1.7} fill={`url(#${uid}-halo-${index})`} />
+          )}
+          <path
+            d={`M${(orbit.cx - orbit.rx).toFixed(1)} ${orbit.cy.toFixed(1)} A${orbit.rx.toFixed(1)} ${orbit.ry.toFixed(1)} 0 0 1 ${(orbit.cx + orbit.rx).toFixed(1)} ${orbit.cy.toFixed(1)}`}
+            stroke={accent}
+            strokeOpacity="0.45"
+            strokeWidth="1.3"
+            fill="none"
+          />
+          <circle cx={cx} cy={cy} r={q * 1.7} fill={`url(#${uid}-halo-${index})`} />
 
-            {/* The glass, with the edges behind it showing through. */}
+          {/* The glass box. On hover it rises clear of the figure, which stays put. */}
+          <g
+            style={{
+              transform: lifted ? `translateY(${-LIFT}px)` : "translateY(0)",
+              transition: reduce ? "none" : "transform .7s cubic-bezier(.22,1,.36,1)",
+            }}
+          >
             <path
               d={`${pathOf([at(-q, -q, z0), at(q, -q, z0)])} ${pathOf([at(-q, -q, z0), at(-q, q, z0)])} ${pathOf([at(-q, -q, z0), at(-q, -q, z1)])}`}
-              stroke={deep}
-              strokeOpacity="0.3"
+              stroke={accent}
+              strokeOpacity="0.45"
               strokeWidth="1"
               fill="none"
             />
             <polygon points={right(q, z0, z1)} fill={`url(#${uid}-glass-${index})`} />
             <polygon points={left(q, z0, z1)} fill={`url(#${uid}-glass-${index})`} fillOpacity="0.8" />
-            <polygon points={deck(q, z1)} fill={accent} fillOpacity="0.3" />
+            <polygon points={deck(q, z1)} fill={`url(#${uid}-deck-${index})`} />
+            <polygon points={deck(q, z1)} fill="#fff" fillOpacity="0.35" />
             <g transform={face(at(-q, q, z1), 1)}>
               <Panel index={index} side="left" accent={accent} deep={deep} />
             </g>
@@ -609,29 +645,38 @@ function Node({
                 {flash}
               </polygon>
             )}
-            <path d={edges(q, z0, z1)} stroke={accent} strokeOpacity="0.25" strokeWidth="4" strokeLinejoin="round" fill="none" />
+            <path d={edges(q, z0, z1)} stroke={strong} strokeOpacity="0.3" strokeWidth="4" strokeLinejoin="round" fill="none" />
             <path
               d={edges(q, z0, z1)}
-              stroke={deep}
-              strokeOpacity={lifted ? 1 : 0.8}
+              stroke={accent}
+              strokeOpacity={lifted ? 1 : 0.85}
               strokeWidth="1.3"
               strokeLinejoin="round"
               fill="none"
               style={{ transition: "stroke-opacity .4s" }}
             />
-
-            <g transform={`translate(${(cx - 38).toFixed(1)} ${(cy - 40).toFixed(1)}) scale(${76 / 64})`} filter={`url(#${uid}-lift)`}>
-              <Figure index={index} accent={accent} deep={deep} />
-            </g>
-
+            {/* A bright rim on the lid, as on wet glass. */}
             <path
-              d={`M${(orbit.cx + orbit.rx).toFixed(1)} ${orbit.cy.toFixed(1)} A${orbit.rx.toFixed(1)} ${orbit.ry.toFixed(1)} 0 0 1 ${(orbit.cx - orbit.rx).toFixed(1)} ${orbit.cy.toFixed(1)}`}
-              stroke={accent}
-              strokeOpacity="0.7"
-              strokeWidth="1.4"
+              d={pathOf([at(-q, q, z1), at(q, q, z1), at(q, -q, z1)])}
+              stroke="#fff"
+              strokeOpacity="0.9"
+              strokeWidth="1"
+              transform="translate(0 1.4)"
               fill="none"
             />
           </g>
+
+          <g transform={`translate(${(cx - 38).toFixed(1)} ${(cy - 40).toFixed(1)}) scale(${76 / 64})`} filter={`url(#${uid}-lift)`}>
+            <Figure index={index} accent={accent} deep={deep} />
+          </g>
+
+          <path
+            d={`M${(orbit.cx + orbit.rx).toFixed(1)} ${orbit.cy.toFixed(1)} A${orbit.rx.toFixed(1)} ${orbit.ry.toFixed(1)} 0 0 1 ${(orbit.cx - orbit.rx).toFixed(1)} ${orbit.cy.toFixed(1)}`}
+            stroke={accent}
+            strokeOpacity="0.7"
+            strokeWidth="1.4"
+            fill="none"
+          />
         </g>
       </motion.g>
     </g>
