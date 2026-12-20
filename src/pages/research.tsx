@@ -1,6 +1,7 @@
 import { motion } from "motion/react"
 import { useState } from "react"
 import reportChart from "@/assets/images/report-chart.webp"
+import { Chart3D } from "@/components/site/chart-3d"
 import { CtaBand } from "@/components/site/cta-band"
 import { ReportSignupForm } from "@/components/site/forms"
 import { GlobePanel } from "@/components/site/globe"
@@ -171,32 +172,21 @@ function Report() {
 
         <motion.figure
           className="m-0"
-          initial={{ opacity: 0, y: 30, scale: 0.98 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "0px 0px -10% 0px" }}
           transition={{ duration: 0.9, ease: EASE }}
         >
-          <a
+          <Chart3D
             href={reportChart}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => {
+            alt={chartAlt}
+            onOpen={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey) return
               e.preventDefault()
               setZoom(true)
             }}
-            className="group block cursor-zoom-in overflow-hidden rounded-panel border border-rule-strong bg-[#faf7f3] shadow-panel"
-          >
-            <img
-              src={reportChart}
-              alt={chartAlt}
-              loading="lazy"
-              width={9600}
-              height={3840}
-              className="h-auto w-full transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.015]"
-            />
-          </a>
-          <figcaption className="mt-3 text-[13px] text-ink-2">
+          />
+          <figcaption className="mt-5 text-[13px] text-ink-2">
             One page from the report. Select the chart to open it full size.
           </figcaption>
         </motion.figure>
