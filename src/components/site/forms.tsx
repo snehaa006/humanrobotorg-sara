@@ -1,55 +1,62 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { CheckCircle2, Loader2 } from "lucide-react"
-import { useId, useState } from "react"
-import { useForm } from "react-hook-form"
+import { Check, Loader2 } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
+import { useId, useState, type ReactNode } from "react"
+import { useForm, type UseFormRegister } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
+import { EASE } from "@/components/site/motion"
 import { site } from "@/data/site"
 import { type FormKind, submitForm } from "@/lib/forms"
 import { cn } from "@/lib/utils"
 
-const fieldClass =
-  "h-12 rounded-xl border-hairline bg-white px-4 text-[17px] shadow-none placeholder:text-ink-3 focus-visible:border-robot-mid focus-visible:ring-robot-mid/20 md:text-[17px]"
-
 function Field({
   id,
   label,
+  optional,
   error,
   hint,
   children,
 }: {
   id: string
   label: string
+  optional?: boolean
   error?: string
   hint?: string
-  children: React.ReactNode
+  children: ReactNode
 }) {
   return (
-    <div className="grid gap-2">
-      <Label htmlFor={id} className="text-[15px] font-medium text-ink">
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium">
         {label}
-      </Label>
-      {children}
-      {hint && !error && (
-        <p id={`${id}-hint`} className="text-[13px] text-ink-2">
+        {optional ? <span className="font-normal text-ink-2"> (optional)</span> : null}
+      </label>
+      {hint ? (
+        <p id={`${id}-hint`} className="m-0 mb-2 text-[13px] leading-[1.45] text-ink-2">
           {hint}
         </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} role="alert" className="text-[13px] text-destructive">
-          {error}
-        </p>
-      )}
+      ) : null}
+      {children}
+      <AnimatePresence>
+        {error ? (
+          <motion.p
+            id={`${id}-error`}
+            role="alert"
+            className="m-0 mt-1.5 text-[13px] text-coral-text"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+          >
+            {error}
+          </motion.p>
+        ) : null}
+      </AnimatePresence>
     </div>
   )
 }
 
 /** Hidden from people, irresistible to bots. */
-function Honeypot({ register }: { register: ReturnType<typeof useForm>["register"] }) {
+function Honeypot({ register }: { register: UseFormRegister<{ website?: string }> }) {
   return (
     <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
       <label>
@@ -62,14 +69,27 @@ function Honeypot({ register }: { register: ReturnType<typeof useForm>["register
 
 function Done({ title, text, onReset }: { title: string; text: string; onReset: () => void }) {
   return (
-    <div role="status" className="flex flex-col items-start gap-3 rounded-card bg-mist p-7">
-      <CheckCircle2 className="size-7 text-robot-mid" />
-      <p className="text-subtitle">{title}</p>
-      <p className="text-ink-2">{text}</p>
-      <button type="button" onClick={onReset} className="text-[15px] text-robot hover:underline">
+    <motion.div
+      role="status"
+      className="flex flex-col items-start gap-3 rounded-soft border border-rule-strong bg-white p-7"
+      initial={{ opacity: 0, scale: 0.97 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.5, ease: EASE }}
+    >
+      <motion.span
+        className="flex h-10 w-10 items-center justify-center rounded-full bg-teal text-white"
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ type: "spring", stiffness: 300, damping: 16, delay: 0.15 }}
+      >
+        <Check className="size-5" />
+      </motion.span>
+      <p className="m-0 text-[20px] font-semibold">{title}</p>
+      <p className="m-0 text-[15px] leading-[1.55] text-ink-2">{text}</p>
+      <button type="button" onClick={onReset} className="link text-[14px]">
         Send another
       </button>
-    </div>
+    </motion.div>
   )
 }
 
@@ -79,7 +99,6 @@ function useSubmit(kind: FormKind) {
     try {
       const { via } = await submitForm(kind, values)
       setState(via === "email" ? "drafted" : "sent")
-      if (via === "endpoint") toast.success(kind === "report" ? "You’re on the list" : "Message sent")
     } catch (err) {
       toast.error("That didn’t go through", {
         description: `${err instanceof Error ? err.message : "The form service didn’t respond."} Write to ${site.email} instead.`,
@@ -118,33 +137,35 @@ export function ReportSignupForm({ className }: { className?: string }) {
     )
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(send)} className={cn("relative grid gap-5", className)}>
+    <form noValidate onSubmit={form.handleSubmit(send)} className={cn("relative flex flex-col gap-4", className)}>
       <Field id={`${id}-name`} label="Name" error={errors.name?.message}>
-        <Input
+        <input
           id={`${id}-name`}
           autoComplete="name"
           aria-invalid={!!errors.name}
           aria-describedby={errors.name ? `${id}-name-error` : undefined}
-          className={fieldClass}
+          className="field"
           {...form.register("name")}
         />
       </Field>
-      <Field id={`${id}-email`} label="Work email" error={errors.email?.message}>
-        <Input
+      <Field id={`${id}-email`} label="Email" error={errors.email?.message}>
+        <input
           id={`${id}-email`}
           type="email"
           autoComplete="email"
           aria-invalid={!!errors.email}
           aria-describedby={errors.email ? `${id}-email-error` : undefined}
-          className={fieldClass}
+          className="field"
           {...form.register("email")}
         />
       </Field>
       <Honeypot register={form.register as never} />
-      <Button type="submit" variant="ink" size="pill-lg" disabled={isSubmitting} className="mt-1 justify-self-start">
-        {isSubmitting && <Loader2 className="animate-spin" />}
-        Get the report
-      </Button>
+      <div className="flex flex-wrap items-center gap-4">
+        <button type="submit" disabled={isSubmitting} className="pill-coral">
+          {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
+          Sign up for full access
+        </button>
+      </div>
     </form>
   )
 }
@@ -180,53 +201,55 @@ export function ContactForm({ className }: { className?: string }) {
     )
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(send)} className={cn("relative grid gap-5", className)}>
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form noValidate onSubmit={form.handleSubmit(send)} className={cn("relative flex flex-col gap-4", className)}>
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field id={`${id}-name`} label="Name" error={errors.name?.message}>
-          <Input
+          <input
             id={`${id}-name`}
             autoComplete="name"
             aria-invalid={!!errors.name}
             aria-describedby={errors.name ? `${id}-name-error` : undefined}
-            className={fieldClass}
+            className="field"
             {...form.register("name")}
           />
         </Field>
         <Field id={`${id}-email`} label="Email" error={errors.email?.message}>
-          <Input
+          <input
             id={`${id}-email`}
             type="email"
             autoComplete="email"
             aria-invalid={!!errors.email}
             aria-describedby={errors.email ? `${id}-email-error` : undefined}
-            className={fieldClass}
+            className="field"
             {...form.register("email")}
           />
         </Field>
       </div>
-      <Field id={`${id}-org`} label="Organization (optional)">
-        <Input id={`${id}-org`} autoComplete="organization" className={fieldClass} {...form.register("organization")} />
+      <Field id={`${id}-org`} label="Organization" optional>
+        <input id={`${id}-org`} autoComplete="organization" className="field" {...form.register("organization")} />
       </Field>
       <Field
         id={`${id}-message`}
         label="How can we help?"
         error={errors.message?.message}
-        hint="A few lines about what brought you here is plenty."
+        hint="Robotics team, researcher, investor, press or simply curious: a question or a few lines about what brought you here is plenty."
       >
-        <Textarea
+        <textarea
           id={`${id}-message`}
-          rows={5}
+          rows={6}
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? `${id}-message-error` : `${id}-message-hint`}
-          className={cn(fieldClass, "h-auto min-h-36 py-3")}
+          className="field min-h-[160px] resize-y"
           {...form.register("message")}
         />
       </Field>
       <Honeypot register={form.register as never} />
-      <Button type="submit" variant="human" size="pill-lg" disabled={isSubmitting} className="mt-1 justify-self-start">
-        {isSubmitting && <Loader2 className="animate-spin" />}
-        Send message
-      </Button>
+      <div>
+        <button type="submit" disabled={isSubmitting} className="pill-coral">
+          {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
+          Send message
+        </button>
+      </div>
     </form>
   )
 }

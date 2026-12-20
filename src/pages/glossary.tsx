@@ -1,272 +1,405 @@
 import { Search, X } from "lucide-react"
-import { type ReactNode, useDeferredValue, useMemo } from "react"
+import { AnimatePresence, motion } from "motion/react"
+import { useDeferredValue, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router"
-import { PageHeader } from "@/components/site/page-parts"
-import {
-  type GlossaryEntry,
-  type GlossaryLevel,
-  type GlossaryType,
-  glossary,
-  levelLabel,
-  levels,
-  topics,
-} from "@/data/glossary"
+import { CtaBand } from "@/components/site/cta-band"
+import { EASE, Reveal } from "@/components/site/motion"
+import { PageHero } from "@/components/site/page-hero"
+import { type GlossaryEntry, type GlossaryLevel, glossary, levelLabel, levels, topics } from "@/data/glossary"
 import { usePageMeta } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 
-const typeOptions: { value: GlossaryType | "all"; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "question", label: "Questions" },
-  { value: "term", label: "Terms" },
+const topicHints: Record<string, string> = {
+  Basics: "starting-point ideas",
+  "Robotics Hardware": "the physical parts of robots",
+  "Robot Types": "kinds of robots",
+  "AI Models": "kinds of AI systems",
+  "Machine Learning": "how AI learns in general",
+  "Robot Learning": "how robots learn skills",
+  "Perception and Sensing": "how robots take in the world",
+  "Control and Motion": "how robots move and balance",
+  "Software and Compute": "code, chips, and systems",
+  Safety: "keeping people physically safe",
+  "Policy and Regulation": "laws, rules, and government",
+  Ethics: "fairness, dignity, and right and wrong",
+  "Human-Robot Interaction": "people and robots working together",
+  "Society and Work": "jobs, the economy, and daily life",
+  "Materials and Supply Chain": "what robots are made of and where it comes from",
+  "Data and Privacy": "data handling and personal information",
+  Standards: "technical standards and certification",
+  Advanced: "expert-level material",
+}
+
+const sources = [
+  "Momentic, chatbot market share using Similarweb data (May 2026)",
+  "Gartner press release on data center electricity consumption (June 10, 2026)",
+  "International Energy Agency, Rare Earth Elements analysis; European Parliament EPRS briefing on China's export restrictions",
+  "S&P Global, rare earth supply bottlenecks in 2026",
+  "Wikipedia and arXiv surveys on Vision-Language-Action models; Physical Intelligence (pi0), NVIDIA GR00T, and Figure Helix",
+  "Zhao et al., ALOHA and ACT paper; Hugging Face LeRobot ACT documentation",
+  "NVIDIA glossary on World Action Models; LaWAM and ABot-M0.5 arXiv papers",
+  "ISO.org on ISO 25785-1; Automate.org and Engineering.com on ISO 10218 and ISO/TS 15066",
+  "European Commission and Council of the EU on the AI Act and Machinery Regulation",
+  "NIST AI Risk Management Framework 1.0 (January 2023)",
+  "Xinhua and Robotics & Automation News on China's humanoid robot standard system (February 2026)",
+  "SAE International J3016 levels of driving automation",
 ]
+
+type TypeFilter = "all" | "question" | "term"
+
+const normalize = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+
+function Chip({
+  pressed,
+  onClick,
+  title,
+  children,
+}: {
+  pressed: boolean
+  onClick: () => void
+  title?: string
+  children: string
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      title={title}
+      onClick={onClick}
+      className={cn(
+        "relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] leading-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2",
+        pressed
+          ? "border-ink text-white"
+          : "border-rule-strong bg-white text-ink hover:border-teal hover:text-teal-text",
+      )}
+    >
+      {pressed ? (
+        <motion.span
+          className="absolute inset-0 rounded-full bg-ink"
+          initial={{ scale: 0.6, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 500, damping: 32 }}
+        />
+      ) : null}
+      <span className="relative">{children}</span>
+    </button>
+  )
+}
 
 export default function GlossaryPage() {
   usePageMeta(
-    "Glossary and FAQ",
-    "153 plain-language definitions and questions about robots and AI, written for people new to the field and still accurate for people who aren’t.",
+    "Glossary / FAQ",
+    "Robots and AI in plain language: 153 terms and questions, searchable and filterable by type, level and topic.",
   )
   const [params, setParams] = useSearchParams()
+  const [showTopics, setShowTopics] = useState(false)
+
   const q = params.get("q") ?? ""
-  const type = (params.get("type") as GlossaryType | null) ?? "all"
+  const type = (params.get("type") as TypeFilter | null) ?? "all"
   const level = params.get("level") as GlossaryLevel | null
-  const topic = params.get("topic")
-  const query = useDeferredValue(q.trim().toLowerCase())
+  const picked = useMemo(() => (params.get("topics") ?? "").split(",").filter(Boolean), [params])
+  const deferredQ = useDeferredValue(q)
 
   const set = (key: string, value: string | null) => {
     const next = new URLSearchParams(params)
-    if (value === null || value === "" || value === "all") next.delete(key)
-    else next.set(key, value)
+    if (value) next.set(key, value)
+    else next.delete(key)
     setParams(next, { replace: true, preventScrollReset: true })
   }
+  const toggleTopic = (t: string) => {
+    const next = picked.includes(t) ? picked.filter((x) => x !== t) : [...picked, t]
+    set("topics", next.join(","))
+  }
+  const clear = () => setParams(new URLSearchParams(), { replace: true, preventScrollReset: true })
 
-  const results = useMemo(
-    () =>
-      glossary.filter(
-        (e) =>
-          (type === "all" || e.type === type) &&
-          (!level || e.level === level) &&
-          (!topic || e.topics.includes(topic)) &&
-          (!query || e.title.toLowerCase().includes(query) || e.body.toLowerCase().includes(query)),
-      ),
-    [type, level, topic, query],
-  )
+  const results = useMemo(() => {
+    const needle = normalize(deferredQ.trim())
+    return glossary.filter(
+      (e) =>
+        (type === "all" || e.type === type) &&
+        (!level || e.level === level) &&
+        (picked.length === 0 || picked.every((t) => e.topics.includes(t))) &&
+        (!needle || normalize(`${e.title} ${e.body} ${e.topics.join(" ")}`).includes(needle)),
+    )
+  }, [deferredQ, type, level, picked])
+
   const questions = results.filter((e) => e.type === "question")
   const terms = results.filter((e) => e.type === "term")
-  const filtered = Boolean(q || level || topic || type !== "all")
+  const filtered = q !== "" || type !== "all" || level !== null || picked.length > 0
+  const listKey = `${deferredQ}|${type}|${level}|${picked.join(",")}`
 
   return (
     <>
-      <div className="bg-mist">
-        <PageHeader
-          eyebrow="Glossary and FAQ"
-          title="Robots and AI, in plain language."
-          lede="153 terms and questions, written for people who know nothing about the field and still accurate for people who do."
-          className="pb-10 md:pb-12"
-        >
-          <div className="relative mt-10 max-w-2xl">
-            <Search className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-ink-3" aria-hidden="true" />
-            <label htmlFor="glossary-search" className="sr-only">
-              Search the glossary
-            </label>
-            <input
-              id="glossary-search"
-              type="search"
-              value={q}
-              onChange={(e) => set("q", e.target.value)}
-              placeholder="Search terms and questions"
-              autoComplete="off"
-              className="h-14 w-full rounded-full border border-transparent bg-white pr-12 pl-13 text-[17px] shadow-[0_1px_2px_rgb(0_0_0/0.06)] outline-none transition-[border-color,box-shadow] placeholder:text-ink-3 focus:border-robot-mid focus:shadow-[0_0_0_4px_rgb(47_143_131/0.15)] [&::-webkit-search-cancel-button]:hidden"
-            />
-            {q && (
-              <button
-                type="button"
-                onClick={() => set("q", null)}
-                className="absolute top-1/2 right-4 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-mist text-ink-2 hover:text-ink"
-                aria-label="Clear search"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-          </div>
-        </PageHeader>
-      </div>
+      <PageHero
+        crumb="Glossary / FAQ"
+        eyebrow="Glossary / FAQ"
+        title="Robots and AI, in plain language."
+        lede={`${glossary.length} terms and questions, written for people who know nothing about the field and still accurate for people who do. Search, or filter by type, level, and topic.`}
+      />
 
-      <div className="glass sticky top-13 z-30 border-b border-black/5">
-        <div className="container-apple flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:gap-6">
-          <Segmented
-            label="Type"
-            value={type}
-            options={typeOptions}
-            onChange={(v) => set("type", v)}
-          />
-          <Segmented
-            label="Level"
-            value={level ?? "any"}
-            options={[{ value: "any", label: "Any level" }, ...levels.map((l) => ({ value: l, label: levelLabel(l) }))]}
-            onChange={(v) => set("level", v === "any" ? null : v)}
-          />
-          <div className="flex items-center gap-2 lg:ml-auto">
-            <label htmlFor="glossary-topic" className="text-[13px] text-ink-2">
-              Topic
-            </label>
-            <select
-              id="glossary-topic"
-              value={topic ?? ""}
-              onChange={(e) => set("topic", e.target.value || null)}
-              className="h-9 rounded-full border border-hairline bg-white px-3.5 pr-8 text-[13px] outline-none focus-visible:border-robot-mid"
+      <section aria-label="Glossary" className="bg-paper">
+        <div className="container-ihr py-12 md:py-16">
+          <div className="grid gap-10 md:grid-cols-[300px_1fr] md:gap-14">
+            <motion.aside
+              aria-label="Search and filters"
+              className="md:sticky md:top-[calc(var(--header-h)+24px)] md:self-start"
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7, ease: EASE, delay: 0.3 }}
             >
-              <option value="">All topics</option>
-              {topics.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
+              <label htmlFor="glossary-search" className="label">
+                Search
+              </label>
+              <div className="relative">
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-2"
+                />
+                <input
+                  id="glossary-search"
+                  type="search"
+                  value={q}
+                  onChange={(e) => set("q", e.target.value || null)}
+                  placeholder="Try “cobot”, “privacy”, or “how do robots learn”"
+                  className="field pl-10"
+                  autoComplete="off"
+                />
+              </div>
+
+              <fieldset className="m-0 mt-6 border-0 p-0">
+                <legend className="label">Type</legend>
+                <div className="flex flex-wrap gap-2" role="group">
+                  {(
+                    [
+                      ["all", "All"],
+                      ["question", "Questions"],
+                      ["term", "Terms"],
+                    ] as const
+                  ).map(([v, label]) => (
+                    <Chip key={v} pressed={type === v} onClick={() => set("type", v === "all" ? null : v)}>
+                      {label}
+                    </Chip>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset className="m-0 mt-6 border-0 p-0">
+                <legend className="label">Level</legend>
+                <div className="flex flex-wrap gap-2" role="group">
+                  {levels.map((l) => (
+                    <Chip key={l} pressed={level === l} onClick={() => set("level", level === l ? null : l)}>
+                      {levelLabel(l)}
+                    </Chip>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset className="m-0 mt-6 border-0 p-0">
+                <div className="flex items-center justify-between">
+                  <legend className="label">Topics</legend>
+                  <button
+                    type="button"
+                    className="link mb-1.5 cursor-pointer text-[13px] md:hidden"
+                    aria-expanded={showTopics}
+                    aria-controls="glossary-topics"
+                    onClick={() => setShowTopics((s) => !s)}
+                  >
+                    {showTopics ? "Hide" : "Show"}
+                  </button>
+                </div>
+                <div
+                  id="glossary-topics"
+                  className={cn("flex-wrap gap-2 md:flex", showTopics ? "flex" : "hidden")}
+                  role="group"
+                >
+                  {topics.map((t) => (
+                    <Chip key={t} pressed={picked.includes(t)} title={topicHints[t]} onClick={() => toggleTopic(t)}>
+                      {t}
+                    </Chip>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className="mt-6 flex items-center justify-between gap-3 text-[13px] text-ink-2">
+                <p className="m-0" role="status" aria-live="polite">
+                  {results.length} of {glossary.length} entries
+                </p>
+                <AnimatePresence>
+                  {filtered ? (
+                    <motion.button
+                      type="button"
+                      onClick={clear}
+                      className="link inline-flex cursor-pointer items-center gap-1"
+                      initial={{ opacity: 0, x: 6 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 6 }}
+                    >
+                      <X className="size-3.5" /> Clear
+                    </motion.button>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+            </motion.aside>
+
+            <div className="min-w-0">
+              {results.length === 0 ? (
+                <motion.div
+                  key="empty"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="rounded-soft border border-rule-strong bg-white p-8"
+                >
+                  <p className="m-0 text-[18px] font-semibold">Nothing matches those filters.</p>
+                  <p className="mt-2 mb-4 text-[15px] text-ink-2">
+                    Try a shorter search, or remove a level or topic.
+                  </p>
+                  <button type="button" onClick={clear} className="pill-outline">
+                    Clear all filters
+                  </button>
+                </motion.div>
+              ) : (
+                <div className="flex flex-col gap-12">
+                  {questions.length ? (
+                    <Group
+                      id="faq-results"
+                      title="Questions"
+                      entries={questions}
+                      listKey={listKey}
+                      picked={picked}
+                      onTopic={toggleTopic}
+                    />
+                  ) : null}
+                  {terms.length ? (
+                    <Group
+                      id="term-results"
+                      title="Terms"
+                      entries={terms}
+                      listKey={listKey}
+                      picked={picked}
+                      onTopic={toggleTopic}
+                    />
+                  ) : null}
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="container-apple py-14 md:py-20">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="text-[15px] text-ink-2" aria-live="polite">
-            {results.length === glossary.length
-              ? `${glossary.length} entries`
-              : `${results.length} of ${glossary.length} entries`}
-            {topic && (
-              <>
-                {" "}
-                in <span className="font-medium text-ink">{topic}</span>
-              </>
-            )}
-          </p>
-          {filtered && (
-            <button type="button" onClick={() => setParams({}, { replace: true })} className="text-[15px] text-robot hover:underline">
-              Clear filters
-            </button>
-          )}
+      <section aria-labelledby="glossary-sources" className="border-t border-rule bg-white">
+        <div className="container-ihr grid gap-8 py-12 md:grid-cols-[1fr_1.4fr] md:gap-14 md:py-16">
+          <Reveal>
+            <p className="eyebrow m-0 mb-3 text-teal-text">About this glossary</p>
+            <h2 id="glossary-sources" className="m-0 text-[24px] leading-tight font-semibold">
+              Sources and a note on time-sensitive facts
+            </h2>
+            <p className="mt-4 mb-0 text-[14px] leading-[1.6] text-ink-2">
+              Chatbot rankings, market share, rare earth export controls, data center energy figures, draft standards,
+              and the list of leading robot models change quickly. They are accurate as of September 2026 and are
+              reviewed regularly.
+            </p>
+          </Reveal>
+          <Reveal
+            as="ul"
+            delay={0.1}
+            className="m-0 list-disc columns-1 gap-8 pl-5 text-[13px] leading-[1.6] text-ink-2 md:columns-2"
+          >
+            {sources.map((s) => (
+              <li key={s} className="mb-2 break-inside-avoid">
+                {s}
+              </li>
+            ))}
+          </Reveal>
         </div>
+      </section>
 
-        {results.length === 0 ? (
-          <div className="mt-10 rounded-tile bg-mist p-10 text-center">
-            <p className="text-subtitle">No entries match{q ? ` “${q}”` : " these filters"}.</p>
-            <p className="mt-2 text-ink-2">Try a broader word, or clear the filters to see all 153.</p>
-            <button
-              type="button"
-              onClick={() => setParams({}, { replace: true })}
-              className="mt-6 rounded-full bg-ink px-5 py-2.5 text-[15px] text-white"
-            >
-              Clear filters
-            </button>
-          </div>
-        ) : (
-          <div className="mt-10 space-y-16">
-            {questions.length > 0 && (
-              <EntryGroup title="Questions" count={questions.length} entries={questions} query={query} onTopic={(t) => set("topic", t)} />
-            )}
-            {terms.length > 0 && (
-              <EntryGroup title="Terms" count={terms.length} entries={terms} query={query} onTopic={(t) => set("topic", t)} />
-            )}
-          </div>
-        )}
-      </div>
+      <CtaBand />
     </>
   )
 }
 
-function Segmented<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string
-  value: T
-  options: { value: T; label: string }[]
-  onChange: (v: T) => void
-}) {
-  return (
-    <div role="radiogroup" aria-label={label} className="no-scrollbar flex w-max max-w-full overflow-x-auto rounded-full bg-mist-2/70 p-0.5">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "shrink-0 rounded-full px-3.5 py-1.5 text-[13px] transition-all duration-300",
-            value === o.value ? "bg-white text-ink shadow-[0_1px_3px_rgb(0_0_0/0.14)]" : "text-ink-2 hover:text-ink",
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function EntryGroup({
+function Group({
+  id,
   title,
-  count,
   entries,
-  query,
+  listKey,
+  picked,
   onTopic,
 }: {
+  id: string
   title: string
-  count: number
   entries: GlossaryEntry[]
-  query: string
-  onTopic: (topic: string) => void
+  listKey: string
+  picked: string[]
+  onTopic: (t: string) => void
 }) {
   return (
-    <section aria-labelledby={`group-${title}`}>
-      <div className="mb-6 flex items-baseline gap-3">
-        <h2 id={`group-${title}`} className="text-title">
+    <section aria-labelledby={id}>
+      <div className="mb-5 flex items-baseline justify-between">
+        <h2 id={id} className="m-0 text-[24px] leading-tight font-semibold">
           {title}
         </h2>
-        <span className="text-[15px] text-ink-3 tabular-nums">{count}</span>
+        <motion.p
+          key={entries.length}
+          className="eyebrow m-0 text-teal-text"
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          {entries.length}
+        </motion.p>
       </div>
-      <ul className="grid gap-4 md:grid-cols-2">
-        {entries.map((e) => (
-          <li key={e.slug} id={e.slug} className="flex flex-col rounded-card border border-hairline bg-white p-6 transition-colors hover:border-ink-3">
-            <p className="text-[12px] text-ink-2">{levelLabel(e.level)}</p>
-            <h3 className="mt-1.5 text-[19px] leading-snug font-semibold tracking-[-0.02em]">
-              <Link to={`/glossary/${e.slug}`} className="hover:text-robot">
-                <Highlight text={e.title} query={query} />
+      <ul key={listKey} className="m-0 flex list-none flex-col gap-3 p-0">
+        {entries.map((e, i) => (
+          <motion.li
+            key={e.slug}
+            id={e.slug}
+            className="card-lift group scroll-mt-28 rounded-soft border border-rule-strong bg-white p-5 md:p-6"
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "0px 0px -5% 0px" }}
+            transition={{ duration: 0.5, ease: EASE, delay: Math.min(i, 6) * 0.04 }}
+          >
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <span className={cn("eyebrow", e.type === "question" ? "text-coral-text" : "text-teal-text")}>
+                {e.type === "question" ? "Question" : "Term"}
+              </span>
+              <span aria-hidden="true" className="text-[11px] text-ink-2/50">
+                ·
+              </span>
+              <span className="eyebrow text-ink-2">{levelLabel(e.level)}</span>
+            </div>
+            <h3 className="m-0 text-[18px] leading-snug font-semibold">
+              <Link className="text-ink transition-colors hover:text-teal-text" to={`/glossary/${e.slug}`}>
+                {e.title}
               </Link>
             </h3>
-            <p className="mt-2.5 line-clamp-3 text-[15px] leading-relaxed text-pretty text-ink-2">
-              <Highlight text={e.body} query={query} />
-            </p>
-            <ul aria-label="Topics" className="mt-auto flex flex-wrap gap-1.5 pt-5">
+            <p className="mt-2 mb-0 text-[15px] leading-[1.6] text-ink-2">{e.body}</p>
+            <ul className="m-0 mt-4 flex list-none flex-wrap gap-1.5 p-0" aria-label="Topics">
               {e.topics.map((t) => (
                 <li key={t}>
                   <button
                     type="button"
+                    aria-pressed={picked.includes(t)}
                     onClick={() => onTopic(t)}
-                    className="rounded-full bg-mist px-2.5 py-1 text-[12px] text-ink-2 transition-colors hover:bg-robot hover:text-white"
+                    className={cn(
+                      "cursor-pointer rounded-full px-2.5 py-1 text-[12px] leading-none transition-colors",
+                      picked.includes(t)
+                        ? "bg-teal-text text-white"
+                        : "bg-paper text-ink-2 hover:bg-teal-text hover:text-white",
+                    )}
                   >
                     {t}
                   </button>
                 </li>
               ))}
             </ul>
-          </li>
+          </motion.li>
         ))}
       </ul>
     </section>
-  )
-}
-
-function Highlight({ text, query }: { text: string; query: string }): ReactNode {
-  if (!query) return text
-  const i = text.toLowerCase().indexOf(query)
-  if (i === -1) return text
-  return (
-    <>
-      {text.slice(0, i)}
-      <mark className="rounded-sm bg-robot-bright/40 text-inherit">{text.slice(i, i + query.length)}</mark>
-      {text.slice(i + query.length)}
-    </>
   )
 }

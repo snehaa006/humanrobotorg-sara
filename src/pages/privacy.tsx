@@ -1,3 +1,5 @@
+import { PageHero } from "@/components/site/page-hero"
+import { Stagger, StaggerItem } from "@/components/site/motion"
 import { site } from "@/data/site"
 import { usePageMeta } from "@/lib/seo"
 
@@ -24,21 +26,25 @@ export default function PrivacyPage() {
   usePageMeta("Privacy", "How the Humane Robotics Labs website handles the information you share with us.")
 
   return (
-    <article className="container-text py-20 md:py-28">
-      <p className="text-kicker text-ink-2">Legal</p>
-      <h1 className="text-headline mt-3">Privacy.</h1>
-      <p className="text-lede mt-6 text-ink-2">How the Humane Robotics Labs website handles the information you share with us.</p>
-      <div className="mt-14 space-y-12 border-t border-hairline pt-12">
-        {sections.map((s) => (
-          <section key={s.title}>
-            <h2 className="text-subtitle">{s.title}</h2>
-            <p className="mt-3 text-pretty text-ink-2">{s.text}</p>
-          </section>
-        ))}
-      </div>
-      <p className="mt-16 rounded-card bg-mist p-6 text-[15px] text-ink-2">
-        This policy is a draft for review by Humane Robotics Labs before launch. Last updated 2026.
-      </p>
-    </article>
+    <>
+      <PageHero
+        eyebrow="Legal"
+        title="Privacy."
+        lede="How the Humane Robotics Labs website handles the information you share with us."
+      />
+      <section className="bg-white">
+        <Stagger gap={0.08} className="mx-auto max-w-[680px] px-6 py-12 md:px-12 md:py-[72px]">
+          {sections.map((s) => (
+            <StaggerItem key={s.title} className="mb-8">
+              <h2 className="m-0 mb-3 text-[20px] leading-tight font-semibold">{s.title}</h2>
+              <p className="m-0 text-[15px] leading-[1.6] text-ink-2">{s.text}</p>
+            </StaggerItem>
+          ))}
+          <StaggerItem as="p" className="m-0 text-[13px] text-ink-2">
+            This policy is a draft for review by Humane Robotics Labs before launch. Last updated 2026.
+          </StaggerItem>
+        </Stagger>
+      </section>
+    </>
   )
 }

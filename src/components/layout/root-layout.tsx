@@ -1,14 +1,9 @@
-import { MotionConfig } from "motion/react"
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react"
+import { motion, MotionConfig } from "motion/react"
+import { useEffect } from "react"
 import { Outlet, ScrollRestoration, useLocation } from "react-router"
 import { Toaster } from "@/components/ui/sonner"
-import { TooltipProvider } from "@/components/ui/tooltip"
-import { SearchContext } from "./search-context"
 import { SiteFooter } from "./site-footer"
-import { Ribbon, SiteNav } from "./site-nav"
-
-// The search index includes every glossary entry, so it loads on first use.
-const CommandMenu = lazy(() => import("./command-menu").then((m) => ({ default: m.CommandMenu })))
+import { SiteHeader } from "./site-header"
 
 /** Scrolls to `#hash` targets after navigation, waiting for lazy pages to render. */
 function HashScroller() {
@@ -30,52 +25,33 @@ function HashScroller() {
 }
 
 export function RootLayout() {
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [searchUsed, setSearchUsed] = useState(false)
-  const open = useCallback(() => {
-    setSearchUsed(true)
-    setSearchOpen(true)
-  }, [])
-  const ctx = useMemo(() => ({ open }), [open])
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault()
-        setSearchUsed(true)
-        setSearchOpen((v) => !v)
-      }
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [])
-
+  const { pathname } = useLocation()
   return (
     <MotionConfig reducedMotion="user">
-      <TooltipProvider delayDuration={300}>
-        <SearchContext.Provider value={ctx}>
-          <a
-            href="#main"
-            className="sr-only z-[60] rounded-full bg-ink px-4 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-          >
-            Skip to content
-          </a>
-          <Ribbon />
-          <SiteNav />
-          <main id="main" tabIndex={-1} className="outline-none">
-            <Outlet />
-          </main>
-          <SiteFooter />
-          {searchUsed && (
-            <Suspense fallback={null}>
-              <CommandMenu open={searchOpen} onOpenChange={setSearchOpen} />
-            </Suspense>
-          )}
-          <Toaster position="bottom-center" />
-          <ScrollRestoration getKey={(location) => location.pathname} />
-          <HashScroller />
-        </SearchContext.Provider>
-      </TooltipProvider>
+      <div className="flex min-h-svh flex-col">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
+        >
+          Skip to content
+        </a>
+        <SiteHeader />
+        <motion.main
+          key={pathname}
+          id="main"
+          tabIndex={-1}
+          className="flex-1 outline-none"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+        >
+          <Outlet />
+        </motion.main>
+        <SiteFooter />
+        <Toaster position="bottom-center" />
+        <ScrollRestoration getKey={(location) => location.pathname} />
+        <HashScroller />
+      </div>
     </MotionConfig>
   )
 }

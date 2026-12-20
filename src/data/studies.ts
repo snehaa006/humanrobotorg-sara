@@ -36,7 +36,7 @@ export const studies: Study[] = [
   {
     slug: "user-perception",
     step: 2,
-    name: "User perception study",
+    name: "User Perception Study",
     summary:
       "A targeted online study with the people your robot will meet. Works from video, prototypes or concepts — no hardware shipping needed.",
     when: "When you need early evidence of how people will respond, before hardware is in the field.",
@@ -51,7 +51,7 @@ export const studies: Study[] = [
   {
     slug: "simulated-deployment",
     step: 3,
-    name: "Simulated deployment study",
+    name: "Simulated Deployment Study",
     summary:
       "Staff and end users interact with your robot’s behaviour in a simulated home, care or school setting, before you deploy hardware.",
     when: "When you want to see behaviour in context — before you commit to a deployment.",

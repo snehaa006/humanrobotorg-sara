@@ -23,44 +23,24 @@ export const primaryNav: NavItem[] = [
   { label: "For Robotics Companies", to: "/robotics-companies" },
   { label: "Research", to: "/research" },
   { label: "Our Work", to: "/our-work" },
-  { label: "About", to: "/about" },
-  { label: "Glossary", to: "/glossary" },
 ]
 
 export const footerNav: { heading: string; items: NavItem[] }[] = [
   {
-    heading: "Explore",
+    heading: "About",
     items: [
       { label: "For Robotics Companies", to: "/robotics-companies" },
       { label: "Research", to: "/research" },
       { label: "Our Work", to: "/our-work" },
-      { label: "Glossary and FAQ", to: "/glossary" },
+      { label: "Glossary / FAQ", to: "/glossary" },
     ],
   },
   {
-    heading: "Studies",
+    heading: "Contact Us",
     items: [
-      { label: "Discovery call", to: "/studies/discovery-call" },
-      { label: "User perception study", to: "/studies/user-perception" },
-      { label: "Simulated deployment study", to: "/studies/simulated-deployment" },
-      { label: "Real-life deployment testing", to: "/studies/real-life-deployment" },
-    ],
-  },
-  {
-    heading: "Company",
-    items: [
-      { label: "About", to: "/about" },
-      { label: "Team", to: "/about#team" },
+      { label: "Get access to the report", to: "/research#report-access" },
+      { label: "Get in touch with the team", to: "/contact" },
       { label: "Events", to: "/our-work#events" },
-      { label: "Contact", to: "/contact" },
-    ],
-  },
-  {
-    heading: "Get involved",
-    items: [
-      { label: "Get the report", to: "/research#report" },
-      { label: "Join a webinar", to: "/research#webinars" },
-      { label: "Book a discovery call", to: "/contact#book" },
     ],
   },
 ]

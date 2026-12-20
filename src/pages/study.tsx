@@ -1,8 +1,10 @@
-import { Check, ChevronLeft, ChevronRight } from "lucide-react"
+import { Check } from "lucide-react"
+import { motion } from "motion/react"
 import { Link, useParams } from "react-router"
-import { ClosingCTA } from "@/components/site/cta"
-import { FaqList } from "@/components/site/page-parts"
-import { Button } from "@/components/ui/button"
+import { CtaBand } from "@/components/site/cta-band"
+import { FaqList } from "@/components/site/faq"
+import { EASE, GridPanel, Reveal, Stagger, StaggerItem } from "@/components/site/motion"
+import { PageHero } from "@/components/site/page-hero"
 import { studyFaq } from "@/data/faq"
 import { deliverables, getStudy, studies } from "@/data/studies"
 import { usePageMeta } from "@/lib/seo"
@@ -14,130 +16,176 @@ export default function StudyPage() {
   const study = getStudy(slug)
   usePageMeta(study?.name ?? "Study not found", study?.summary)
 
-  if (!study) return <NotFoundPage what="study" back={{ to: "/robotics-companies#how-it-works", label: "See all studies" }} />
+  if (!study)
+    return <NotFoundPage what="study" back={{ to: "/robotics-companies#how-it-works", label: "See all studies" }} />
 
   const prev = studies[study.step - 2]
   const next = studies[study.step]
 
   return (
     <>
-      <div className="bg-mist">
-        <nav aria-label="Studies" className="container-apple pt-8">
-          <ol className="no-scrollbar flex gap-2 overflow-x-auto">
-            {studies.map((s) => (
-              <li key={s.slug} className="shrink-0">
-                <Link
-                  to={`/studies/${s.slug}`}
-                  aria-current={s.slug === study.slug ? "page" : undefined}
-                  className={cn(
-                    "flex items-center gap-2 rounded-full px-4 py-2 text-[13px] transition-colors",
-                    s.slug === study.slug ? "bg-ink text-white" : "bg-white text-ink-2 hover:text-ink",
-                  )}
-                >
-                  <span className="tabular-nums opacity-60">{s.step}</span>
-                  {s.name}
-                </Link>
-              </li>
-            ))}
+      <PageHero
+        trail={[{ to: "/robotics-companies", label: "For Robotics Companies" }]}
+        crumb={study.name}
+        eyebrow={`Step ${study.step} of ${studies.length}${study.price ? ` · ${study.price}` : ""}`}
+        title={study.name}
+        lede={study.summary}
+      >
+        <motion.nav
+          aria-label="Studies"
+          className="mt-8"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: EASE, delay: 0.45 }}
+        >
+          <ol className="no-scrollbar m-0 flex list-none gap-2 overflow-x-auto p-0">
+            {studies.map((s) => {
+              const active = s.slug === study.slug
+              return (
+                <li key={s.slug} className="shrink-0">
+                  <Link
+                    to={`/studies/${s.slug}`}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "relative inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] leading-none transition-colors",
+                      active
+                        ? "border-ink text-white"
+                        : "border-rule-strong bg-white text-ink hover:border-teal hover:text-teal-text",
+                    )}
+                  >
+                    {active ? (
+                      <motion.span
+                        layoutId="study-tab"
+                        className="absolute inset-0 rounded-full bg-ink"
+                        transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                      />
+                    ) : null}
+                    <span className={cn("eyebrow relative", active ? "text-teal-light" : "text-teal-text")}>
+                      {String(s.step).padStart(2, "0")}
+                    </span>
+                    <span className="relative">{s.name}</span>
+                  </Link>
+                </li>
+              )
+            })}
           </ol>
-        </nav>
+        </motion.nav>
+      </PageHero>
 
-        <header key={study.slug} className="container-apple pt-16 pb-20 md:pt-24 md:pb-28">
-          <p className="text-kicker text-ink-2">
-            Step {study.step} of {studies.length}
-            {study.price && <span className="ml-3 rounded-full bg-human-soft px-2.5 py-0.5 text-[13px] text-human">{study.price}</span>}
-          </p>
-          <h1 className="text-headline mt-4 max-w-[16ch] text-balance">{study.name}</h1>
-          <p className="text-lede mt-6 max-w-2xl text-pretty text-ink-2">{study.summary}</p>
-          <div className="mt-9">
-            <Button asChild variant="human" size="pill-lg">
-              <Link to="/contact#book">{study.step === 1 ? "Book a discovery call" : "Ask if this study fits"}</Link>
-            </Button>
-          </div>
-        </header>
-      </div>
+      <section className="bg-white">
+        <div key={study.slug} className="container-ihr grid gap-10 py-12 md:grid-cols-[1fr_1.4fr] md:gap-14 md:py-[72px]">
+          <Reveal className="md:sticky md:top-[calc(var(--header-h)+32px)] md:self-start">
+            <p className="eyebrow m-0 mb-3.5 text-teal-text">When it fits</p>
+            <p className="m-0 text-[26px] leading-[1.2] font-semibold tracking-[-0.01em] text-pretty md:text-[30px]">
+              {study.when}
+            </p>
+            <Link to="/contact#book" className="pill-coral mt-8">
+              {study.step === 1 ? "Book a discovery call" : "Ask if this study fits"}
+            </Link>
+          </Reveal>
 
-      <section className="container-apple grid gap-16 py-24 md:py-32 lg:grid-cols-[1fr_1.3fr]">
-        <div>
-          <h2 className="text-kicker text-ink-2">When it fits</h2>
-          <p className="text-title mt-3 text-balance">{study.when}</p>
-        </div>
-        <div className="space-y-14">
-          <div>
-            <h2 className="text-subtitle">What happens</h2>
-            <ol className="mt-6 space-y-5">
-              {study.whatHappens.map((w, i) => (
-                <li key={w} className="flex gap-5">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-mist text-[14px] font-semibold tabular-nums">
-                    {i + 1}
-                  </span>
-                  <p className="pt-1 text-pretty text-ink-2">{w}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div>
-            <h2 className="text-subtitle">What you bring</h2>
-            <ul className="mt-6 space-y-3">
-              {study.youBring.map((y) => (
-                <li key={y} className="flex gap-3 text-ink-2">
-                  <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ink-3" />
-                  {y}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-tile bg-mist p-8">
-            <h2 className="text-subtitle">What you get</h2>
-            <p className="mt-3 text-pretty text-ink-2">{study.outcome}</p>
-            {study.step > 1 && (
-              <ul className="mt-6 space-y-3 border-t border-hairline pt-6">
-                {deliverables.map((d) => (
-                  <li key={d} className="flex gap-3 text-[15px]">
-                    <Check className="mt-0.5 size-4 shrink-0 text-robot" strokeWidth={2.5} />
-                    {d}
-                  </li>
+          <div className="flex flex-col gap-12">
+            <div>
+              <Reveal as="p" className="eyebrow m-0 mb-4 text-teal-text">
+                What happens
+              </Reveal>
+              <Stagger as="ol" gap={0.08} className="m-0 flex list-none flex-col border-t border-rule-strong p-0">
+                {study.whatHappens.map((w, i) => (
+                  <StaggerItem
+                    as="li"
+                    key={w}
+                    className="grid grid-cols-[40px_1fr] items-baseline gap-4 border-b border-rule-strong py-4"
+                  >
+                    <span className={cn("eyebrow", i === study.whatHappens.length - 1 ? "text-coral" : "text-teal-text")}>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <p className="m-0 text-[16px] leading-[1.5] text-ink-2">{w}</p>
+                  </StaggerItem>
                 ))}
-              </ul>
-            )}
+              </Stagger>
+            </div>
+
+            <div>
+              <Reveal as="p" className="eyebrow m-0 mb-4 text-teal-text">
+                What you bring
+              </Reveal>
+              <Stagger as="ul" gap={0.06} className="m-0 flex list-none flex-wrap gap-2 p-0">
+                {study.youBring.map((y) => (
+                  <StaggerItem as="li" key={y} className="pill-tag text-[13px]">
+                    {y}
+                  </StaggerItem>
+                ))}
+              </Stagger>
+            </div>
+
+            <Reveal>
+              <GridPanel className="rounded-panel p-7 shadow-panel md:p-9">
+                <div className="relative">
+                  <p className="eyebrow m-0 mb-3 text-teal-light">What you get</p>
+                  <p className="m-0 text-[18px] leading-[1.45] font-semibold md:text-[20px]">{study.outcome}</p>
+                  {study.step > 1 ? (
+                    <Stagger as="ul" delay={0.2} className="m-0 mt-6 flex list-none flex-col gap-3 border-t border-rule-light p-0 pt-6">
+                      {deliverables.map((d) => (
+                        <StaggerItem as="li" key={d} className="flex gap-3 text-[15px] text-dark-text">
+                          <span className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full bg-teal text-white">
+                            <Check className="size-3" strokeWidth={3} />
+                          </span>
+                          {d}
+                        </StaggerItem>
+                      ))}
+                    </Stagger>
+                  ) : null}
+                </div>
+              </GridPanel>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      <nav aria-label="Previous and next study" className="container-apple grid gap-4 pb-24 sm:grid-cols-2">
-        {prev ? (
-          <Link to={`/studies/${prev.slug}`} className="group rounded-tile bg-mist p-7 transition-colors hover:bg-mist-2">
-            <span className="flex items-center gap-1 text-[13px] text-ink-2">
-              <ChevronLeft className="size-4" /> Step {prev.step}
-            </span>
-            <span className="text-subtitle mt-2 block">{prev.name}</span>
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next && (
-          <Link
-            to={`/studies/${next.slug}`}
-            className="group rounded-tile bg-mist p-7 text-right transition-colors hover:bg-mist-2"
-          >
-            <span className="flex items-center justify-end gap-1 text-[13px] text-ink-2">
-              Step {next.step} <ChevronRight className="size-4" />
-            </span>
-            <span className="text-subtitle mt-2 block">{next.name}</span>
-          </Link>
-        )}
+      <nav aria-label="Previous and next study" className="border-t border-rule bg-paper">
+        <div className="container-ihr grid gap-4 py-10 sm:grid-cols-2">
+          {prev ? (
+            <Link
+              to={`/studies/${prev.slug}`}
+              className="card-lift group rounded-soft border border-rule-strong bg-white p-6 text-ink"
+            >
+              <span className="eyebrow text-ink-2">
+                <span className="inline-block transition-transform duration-300 group-hover:-translate-x-1">←</span> Step{" "}
+                {prev.step}
+              </span>
+              <span className="mt-2 block text-[20px] font-semibold">{prev.name}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <Link
+              to={`/studies/${next.slug}`}
+              className="card-lift group rounded-soft border border-rule-strong bg-white p-6 text-right text-ink"
+            >
+              <span className="eyebrow text-ink-2">
+                Step {next.step}{" "}
+                <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+              </span>
+              <span className="mt-2 block text-[20px] font-semibold">{next.name}</span>
+            </Link>
+          ) : null}
+        </div>
       </nav>
 
-      <section aria-labelledby="study-faq" className="bg-mist py-24 md:py-32">
-        <div className="container-apple grid gap-12 lg:grid-cols-[1fr_1.6fr]">
-          <h2 id="study-faq" className="text-title">
-            Questions teams ask us.
-          </h2>
+      <section aria-labelledby="study-faq" className="border-t border-rule bg-white">
+        <div className="container-ihr grid gap-8 py-12 md:grid-cols-[1fr_1.4fr] md:gap-14 md:py-[72px]">
+          <Reveal>
+            <p className="eyebrow m-0 mb-3.5 text-teal-text">Questions</p>
+            <h2 id="study-faq" className="m-0 text-[30px] leading-[1.1] font-semibold md:text-[34px]">
+              Questions teams ask us.
+            </h2>
+          </Reveal>
           <FaqList items={studyFaq} />
         </div>
       </section>
 
-      <ClosingCTA />
+      <CtaBand />
     </>
   )
 }

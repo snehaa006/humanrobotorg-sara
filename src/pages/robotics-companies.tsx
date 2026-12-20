@@ -1,16 +1,15 @@
-import { Check, ChevronRight } from "lucide-react"
-import { useState } from "react"
+import { FileText, ListChecks, Share, Users } from "lucide-react"
+import { motion, useScroll, useTransform } from "motion/react"
+import { useRef } from "react"
 import { Link } from "react-router"
-import glassArc from "@/assets/images/glass-arc.webp"
-import { ClosingCTA } from "@/components/site/cta"
-import { ChevronLink } from "@/components/site/links"
-import { FaqList, LocalNav } from "@/components/site/page-parts"
-import { Section, SectionHeading } from "@/components/site/section"
-import { Button } from "@/components/ui/button"
+import { CtaBand } from "@/components/site/cta-band"
+import { FaqList } from "@/components/site/faq"
+import { Arrow, EASE, GridPanel, Reveal, SplitWords, Stagger, StaggerItem } from "@/components/site/motion"
 import { layers, studyFaq } from "@/data/faq"
 import { deliverables, studies } from "@/data/studies"
 import { usePageMeta } from "@/lib/seo"
 import { cn } from "@/lib/utils"
+import glassArc from "@/assets/images/glass-arc.webp"
 
 const problems = [
   { title: "Pilots stall.", text: "The robot performs in the demo, then staff work around it and usage drops." },
@@ -21,312 +20,325 @@ const problems = [
   { title: "Investors ask the same question.", text: "Will people actually use it, trust it and keep it?" },
 ]
 
-const audiences = [
+const useCases = [
   "Companion & social robots",
   "Humanoids entering homes and workplaces",
   "Care & healthcare robots",
   "Hospitality & service robots",
 ]
 
-export default function RoboticsCompaniesPage() {
+const deliverableIcons = [FileText, ListChecks, Share, Users]
+
+const fadeUp = (delay: number) => ({
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.8, ease: EASE, delay },
+})
+
+function Head({ eyebrow, title, id }: { eyebrow: string; title: string; id: string }) {
+  return (
+    <Reveal>
+      <p className="eyebrow m-0 mb-3.5 text-teal-text">{eyebrow}</p>
+      <h2 id={id} className="m-0 mb-8 max-w-[720px] text-[28px] leading-[1.1] font-semibold tracking-[-0.02em] md:text-[34px]">
+        {title}
+      </h2>
+    </Reveal>
+  )
+}
+
+function Hero() {
+  const ref = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] })
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "18%"])
+  const rotate = useTransform(scrollYProgress, [0, 1], [0, -4])
+  return (
+    <section
+      ref={ref}
+      aria-labelledby="page-title"
+      className="relative flex min-h-[min(640px,calc(100svh-var(--header-h)))] flex-col overflow-hidden border-b border-rule bg-[linear-gradient(180deg,#F2F2F2_0%,#fff_100%)]"
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <motion.img
+          src={glassArc}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-top select-none"
+          style={{ y, rotate }}
+          initial={{ opacity: 0, scale: 1.08 }}
+          animate={{ opacity: 0.8, scale: 1 }}
+          transition={{ duration: 1.8, ease: EASE }}
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_55%,rgba(255,255,255,.88),rgba(255,255,255,.35)_70%,transparent)]" />
+      </div>
+      <div className="container-ihr relative flex flex-1 flex-col items-center justify-center gap-5 py-16 text-center md:py-20">
+        <motion.p className="eyebrow m-0 text-teal-text" {...fadeUp(0.1)}>
+          For Robotics Companies
+        </motion.p>
+        <SplitWords
+          id="page-title"
+          text="Your robot works. Will people accept it?"
+          delay={0.2}
+          className="m-0 max-w-[820px] text-[40px] leading-[1.05] font-semibold tracking-[-0.02em] md:text-[58px]"
+        />
+        <motion.p className="m-0 max-w-[680px] text-[18px] leading-[1.45] text-ink-2 md:text-[20px]" {...fadeUp(0.6)}>
+          Human-response studies that show how buyers, staff and end users react to your robot - the evidence you need to win
+          pilots, pass procurement and raise your next round.
+        </motion.p>
+        <motion.div className="mt-2 flex flex-wrap items-center justify-center gap-3" {...fadeUp(0.75)}>
+          <Link to="/contact#book" className="pill-coral">
+            Book a discovery call
+          </Link>
+          <a href="#how-it-works" className="group pill-outline bg-white/60">
+            See how it works <Arrow down />
+          </a>
+        </motion.div>
+      </div>
+    </section>
+  )
+}
+
+function ReportSample() {
+  const bars = [
+    { h: "62%", c: "bg-teal" },
+    { h: "88%", c: "bg-teal" },
+    { h: "46%", c: "bg-coral" },
+    { h: "76%", c: "bg-teal" },
+    { h: "38%", c: "bg-teal" },
+    { h: "96%", c: "bg-coral" },
+  ]
+  const lines = (n: number) =>
+    Array.from({ length: n }, (_, i) => (
+      <span key={i} className="block h-2.5 rounded-full bg-[#c9cfce]" style={{ width: `${[96, 88, 100, 72][i % 4]}%` }} />
+    ))
+  return (
+    <Reveal as="figure" delay={0.1} className="m-0 mx-auto w-full max-w-[440px]">
+      <motion.div
+        aria-hidden="true"
+        className="relative overflow-hidden rounded-[10px] bg-white p-7 shadow-panel md:p-9"
+        whileHover={{ rotate: -1, y: -6 }}
+        transition={{ type: "spring", stiffness: 200, damping: 18 }}
+      >
+        <p className="eyebrow m-0 text-teal-text">Human-response study</p>
+        <p className="mt-2 mb-5 text-[20px] leading-tight font-semibold">Findings by user group</p>
+        <div className="blur-[5px] select-none">
+          <div className="mb-6 flex flex-col gap-2">{lines(4)}</div>
+          <div className="mb-6 flex h-[120px] items-end gap-3 border-b border-rule-strong">
+            {bars.map((b, i) => (
+              <motion.span
+                key={i}
+                className={cn("block flex-1 origin-bottom rounded-t-[4px]", b.c)}
+                style={{ height: b.h }}
+                initial={{ scaleY: 0 }}
+                whileInView={{ scaleY: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.9, ease: EASE, delay: 0.3 + i * 0.08 }}
+              />
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="rounded-[6px] bg-[#eef1f0] p-3">
+                <span className="mb-2 block h-2 w-2/3 rounded-full bg-[#9fb0ad]" />
+                <span className="mb-1.5 block h-2 rounded-full bg-[#c9cfce]" />
+                <span className="block h-2 w-4/5 rounded-full bg-[#c9cfce]" />
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 flex flex-col gap-2">{lines(4)}</div>
+        </div>
+      </motion.div>
+      <figcaption className="mt-3 text-center text-[13px] text-ink-2">Illustrative sample of a report page.</figcaption>
+    </Reveal>
+  )
+}
+
+export default function RoboticsCompanies() {
   usePageMeta(
     "For Robotics Companies",
-    "Human-response studies that show how buyers, staff and end users react to your robot — the evidence you need to win pilots, pass procurement and raise your next round.",
+    "Human-response studies that show how buyers, staff and end users react to your robot - the evidence you need to win pilots, pass procurement and raise your next round.",
   )
+  const layerLook = [
+    { card: "border border-rule-strong bg-white", label: "text-coral-text", text: "text-ink-2" },
+    { card: "bg-[#1d3a38] text-paper", label: "text-teal-light", text: "text-dark-text" },
+    { card: "bg-ink text-paper", label: "text-teal-light", text: "text-dark-text" },
+  ]
+  const layerIds = ["buyers", "staff", "end-users"]
+  const offsets = ["lg:mt-[84px]", "lg:mt-[56px]", "lg:mt-[28px]", "lg:mt-0"]
 
   return (
     <>
-      <header className="relative overflow-hidden bg-mist">
-        <img
-          src={glassArc}
-          alt=""
-          fetchPriority="high"
-          className="pointer-events-none absolute inset-0 size-full object-cover object-[center_35%] opacity-90"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{ background: "linear-gradient(to bottom, transparent 55%, var(--color-mist))" }}
-        />
-        <div className="container-apple relative pt-28 pb-28 text-center md:pt-40 md:pb-36">
-          <p className="text-kicker text-ink-2">For robotics companies</p>
-          <h1 className="text-display mx-auto mt-4 max-w-[13ch] text-balance">Your robot works. Will people accept it?</h1>
-          <p className="text-lede mx-auto mt-7 max-w-2xl text-pretty text-ink-2">
-            Human-response studies that show how buyers, staff and end users react to your robot — the evidence you
-            need to win pilots, pass procurement and raise your next round.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
-            <Button asChild variant="human" size="pill-lg">
-              <Link to="/contact#book">Book a discovery call</Link>
-            </Button>
-            <ChevronLink to="#how-it-works">See how it works</ChevronLink>
-          </div>
-        </div>
-      </header>
+      <Hero />
 
-      <LocalNav
-        title="Human-response studies"
-        items={[
-          { id: "problem", label: "The problem" },
-          { id: "who", label: "Who we study" },
-          { id: "how-it-works", label: "How it works" },
-          { id: "deliverables", label: "What you get" },
-          { id: "faq", label: "FAQ" },
-        ]}
-      />
-
-      <Section id="problem" labelledBy="problem-title">
-        <div className="container-apple">
-          <SectionHeading
-            id="problem-title"
-            kicker="The problem"
-            title="The bottleneck has moved from hardware to humans."
-            size="title"
-          />
-          <ul className="mt-14 grid gap-5 md:grid-cols-3">
-            {problems.map((p) => (
-              <li key={p.title} className="rounded-tile bg-mist p-8">
-                <h3 className="text-subtitle">{p.title}</h3>
-                <p className="mt-3 text-pretty text-ink-2">{p.text}</p>
-              </li>
+      <section aria-labelledby="problem-title" className="bg-white">
+        <div className="container-ihr py-12 md:py-[72px]">
+          <Head eyebrow="The problem" title="The bottleneck has moved from hardware to humans." id="problem-title" />
+          <Stagger as="ul" className="m-0 grid list-none gap-4 p-0 md:grid-cols-3">
+            {problems.map((p, i) => (
+              <StaggerItem as="li" key={p.title} className="card-lift rounded-soft bg-paper p-[26px]">
+                <p className="eyebrow m-0 text-coral-text">{String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-2.5 mb-2 text-[20px] leading-tight font-semibold">{p.title}</h3>
+                <p className="m-0 text-[15px] leading-[1.5] text-ink-2">{p.text}</p>
+              </StaggerItem>
             ))}
-          </ul>
-          <p className="text-title mt-20 max-w-[24ch] text-balance text-ink-3">
-            The market leaders are building this capability in-house.{" "}
-            <span className="text-ink">We give you it without the hire.</span>
-          </p>
-        </div>
-      </Section>
-
-      <Section id="who" tone="mist" labelledBy="who-title">
-        <div className="container-apple">
-          <SectionHeading
-            id="who-title"
-            kicker="Your customer’s customer"
-            title="We study the people your robot has to win over."
-            size="title"
-          />
-          <LayersExplorer />
-        </div>
-      </Section>
-
-      <Section id="how-it-works" labelledBy="how-title">
-        <div className="container-apple">
-          <SectionHeading
-            id="how-title"
-            kicker="How it works"
-            title="Start small. Go deeper when the findings say so."
-            size="title"
-            lede="Each step answers a bigger question than the last. Most teams start with a free call."
-          />
-          <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {studies.map((s) => (
-              <li key={s.slug}>
-                <Link
-                  to={`/studies/${s.slug}`}
-                  className="group flex h-full flex-col rounded-tile bg-mist p-7 transition-colors duration-300 hover:bg-mist-2"
-                >
-                  <span className="flex items-center justify-between text-[13px] font-medium text-ink-2">
-                    <span>Step {s.step}</span>
-                    {s.price && <span className="rounded-full bg-human-soft px-2.5 py-0.5 text-human">{s.price}</span>}
-                  </span>
-                  <h3 className="text-subtitle mt-8">{s.name}</h3>
-                  <p className="mt-3 text-[15px] text-pretty text-ink-2">{s.summary}</p>
-                  <span className="mt-auto inline-flex items-center gap-0.5 pt-8 text-[15px] text-robot">
-                    Learn more
-                    <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </Section>
-
-      <Section id="deliverables" tone="mist" labelledBy="deliverables-title">
-        <div className="container-apple grid items-center gap-14 lg:grid-cols-2">
-          <div>
-            <SectionHeading
-              id="deliverables-title"
-              kicker="What you get"
-              title="Evidence you can act on — and share."
-              size="title"
-            />
-            <ul className="mt-10 space-y-5">
-              {deliverables.map((d) => (
-                <li key={d} className="flex gap-4 text-[17px]">
-                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-robot text-white">
-                    <Check className="size-3.5" strokeWidth={3} />
-                  </span>
-                  {d}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <ReportMock />
-        </div>
-      </Section>
-
-      <Section labelledBy="for-title">
-        <div className="container-apple grid gap-12 lg:grid-cols-[1fr_1.2fr]">
-          <SectionHeading id="for-title" kicker="Who it’s for" title="Built for robots that live and work with people." size="title" />
-          <ul className="divide-y divide-hairline border-y border-hairline">
-            {audiences.map((a) => (
-              <li key={a} className="text-subtitle py-6">
-                {a}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Section>
-
-      <section aria-labelledby="data-title" className="container-wide pb-24 md:pb-32">
-        <div className="relative overflow-hidden rounded-tile bg-deep px-7 py-16 text-white md:px-16 md:py-24">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{ background: "radial-gradient(60% 80% at 100% 0%, rgb(127 209 196 / 0.18), transparent 70%)" }}
-          />
-          <div className="relative max-w-2xl">
-            <p className="text-kicker text-white/60">Your data stays yours</p>
-            <h2 id="data-title" className="text-title mt-3">
-              Your findings stay yours.
-            </h2>
-            <p className="text-lede mt-6 text-white/70">
-              Your product details, study findings and participants’ personal data never leave your engagement. We
-              only learn from anonymised, aggregated patterns across studies.
-            </p>
-            <p className="mt-8 border-t border-white/15 pt-6 text-[15px] text-white/60">
-              We’re researchers, not certifiers. We tell you what people think — we don’t issue safety verdicts.
-            </p>
-          </div>
+          </Stagger>
+          <Reveal as="p" className="mt-8 mb-0 max-w-[720px] border-l-2 border-rule-strong pl-4 text-[17px] leading-[1.5] font-semibold">
+            The market leaders are building this capability in-house. We give you it without the hire.
+          </Reveal>
         </div>
       </section>
 
-      <Section id="faq" tone="mist" labelledBy="faq-title">
-        <div className="container-apple grid gap-12 lg:grid-cols-[1fr_1.6fr]">
-          <SectionHeading id="faq-title" kicker="FAQ" title="Questions teams ask us." size="title" />
+      <section aria-labelledby="audiences-title" id="who-we-study" className="scroll-mt-20 border-t border-rule bg-paper">
+        <div className="container-ihr py-12 md:py-[72px]">
+          <Head
+            eyebrow="Who we study — your customer’s customer"
+            title="We study the people your robot has to win over."
+            id="audiences-title"
+          />
+          <Stagger
+            as="ol"
+            gap={0.14}
+            className="m-0 grid list-none items-stretch gap-3 p-0 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:gap-4"
+          >
+            {layers.map((layer, i) => (
+              <li key={layer.key} id={layerIds[i]} className="contents">
+                {i > 0 ? (
+                  <StaggerItem
+                    as="span"
+                    aria-hidden="true"
+                    className="flex items-center justify-center text-[22px] text-teal-text max-md:rotate-90"
+                  >
+                    <motion.span
+                      className="inline-block"
+                      animate={{ x: [0, 5, 0] }}
+                      transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.3 }}
+                    >
+                      →
+                    </motion.span>
+                  </StaggerItem>
+                ) : null}
+                <StaggerItem className={cn("card-lift flex scroll-mt-24 flex-col rounded-soft p-[26px]", layerLook[i].card)}>
+                  <p className={cn("eyebrow m-0", layerLook[i].label)}>Layer {i + 1}</p>
+                  <h3 className="mt-2.5 mb-2 text-[20px] leading-tight font-semibold">{layer.name}</h3>
+                  <p className={cn("m-0 text-[15px] leading-[1.5]", layerLook[i].text)}>{layer.long}</p>
+                </StaggerItem>
+              </li>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+
+      <section aria-labelledby="steps-title" id="how-it-works" className="scroll-mt-20 border-t border-rule bg-white">
+        <div className="container-ihr py-12 md:py-[72px]">
+          <Head eyebrow="How it works" title="Start small. Go deeper when the findings say so." id="steps-title" />
+          <Stagger as="ol" gap={0.12} className="m-0 grid list-none items-stretch gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
+            {studies.map((s, i) => (
+              <StaggerItem as="li" key={s.slug} className={offsets[i]}>
+                <Link
+                  to={`/studies/${s.slug}`}
+                  className={cn(
+                    "card-lift group flex h-full flex-col rounded-soft border-t-[3px] bg-paper p-[26px]",
+                    i === 0 ? "border-coral" : "border-teal",
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <p className={cn("eyebrow m-0", i === 0 ? "text-coral-text" : "text-teal-text")}>
+                      {String(s.step).padStart(2, "0")}
+                    </p>
+                    {s.price ? <span className="eyebrow rounded-full bg-coral px-2.5 py-[5px] text-ink">{s.price}</span> : null}
+                  </div>
+                  <h3 className="mt-2.5 mb-1.5 text-[18px] leading-tight font-semibold">{s.name}</h3>
+                  <p className="m-0 text-[14px] leading-[1.5] text-ink-2">{s.summary}</p>
+                  <p className="mt-auto mb-0 pt-4 text-[13px] text-teal-text">
+                    Learn more <Arrow />
+                  </p>
+                </Link>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+
+      <section aria-labelledby="outcomes-title" className="border-t border-rule bg-paper">
+        <div className="container-ihr grid items-center gap-10 py-12 md:grid-cols-2 md:gap-14 md:py-[72px]">
+          <div>
+            <Reveal>
+              <p className="eyebrow m-0 mb-3.5 text-teal-text">What you get</p>
+              <h2 id="outcomes-title" className="m-0 mb-7 text-[28px] leading-[1.1] font-semibold tracking-[-0.02em] md:text-[34px]">
+                Evidence you can act on — and share.
+              </h2>
+            </Reveal>
+            <Stagger as="ul" className="m-0 grid list-none gap-3 p-0">
+              {deliverables.map((d, i) => {
+                const Icon = deliverableIcons[i % deliverableIcons.length]
+                return (
+                  <StaggerItem
+                    as="li"
+                    key={d}
+                    className="group flex items-center gap-4 rounded-soft border border-rule-strong bg-white px-5 py-4 transition-[border-color,transform] duration-300 hover:translate-x-1 hover:border-teal/40"
+                  >
+                    <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[rgba(88,166,166,.14)] text-teal-text transition-colors duration-300 group-hover:bg-teal group-hover:text-white">
+                      <Icon className="size-[18px]" />
+                    </span>
+                    <span className="text-[16px] leading-[1.35] font-semibold">{d}</span>
+                  </StaggerItem>
+                )
+              })}
+            </Stagger>
+          </div>
+          <ReportSample />
+        </div>
+      </section>
+
+      <section aria-labelledby="usecases-title" className="border-t border-rule bg-white">
+        <div className="container-ihr py-12 md:py-[72px]">
+          <Head eyebrow="Who it’s for" title="Built for robots that live and work with people." id="usecases-title" />
+          <Stagger as="ul" className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
+            {useCases.map((u, i) => (
+              <StaggerItem
+                as="li"
+                key={u}
+                className="card-lift flex min-h-[150px] flex-col justify-between rounded-soft bg-paper p-[26px]"
+              >
+                <p className="eyebrow m-0 text-teal-text">{String(i + 1).padStart(2, "0")}</p>
+                <p className="m-0 text-[19px] leading-[1.2] font-semibold">{u}</p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+
+      <GridPanel as="section" aria-labelledby="data-title">
+        <div className="container-ihr relative grid items-center gap-8 py-12 md:grid-cols-2 md:gap-14 md:py-16">
+          <Reveal>
+            <p className="eyebrow m-0 mb-3.5 text-teal-light">Your data stays yours</p>
+            <h2 id="data-title" className="m-0 text-[30px] leading-[1.05] font-semibold tracking-[-0.02em] md:text-[38px]">
+              Your findings stay yours.
+            </h2>
+          </Reveal>
+          <Reveal delay={0.12} className="flex flex-col gap-4">
+            <p className="m-0 text-[17px] leading-[1.5] text-paper">
+              Your product details, study findings and participants’ personal data never leave your engagement. We only learn
+              from anonymised, aggregated patterns across studies.
+            </p>
+            <p className="m-0 border-t border-[rgba(242,242,242,.14)] pt-4 text-[14px] leading-[1.55] text-dark-text">
+              We’re researchers, not certifiers. We tell you what people think — we don’t issue safety verdicts.
+            </p>
+          </Reveal>
+        </div>
+      </GridPanel>
+
+      <section aria-labelledby="faq-title" id="faq" className="scroll-mt-20 bg-white">
+        <div className="container-ihr grid gap-8 py-12 md:grid-cols-[1fr_1.6fr] md:gap-14 md:py-[72px]">
+          <Reveal>
+            <p className="eyebrow m-0 mb-3.5 text-teal-text">FAQ</p>
+            <h2 id="faq-title" className="m-0 text-[28px] leading-[1.1] font-semibold tracking-[-0.02em] md:text-[34px]">
+              Questions teams ask us.
+            </h2>
+          </Reveal>
           <FaqList items={studyFaq} />
         </div>
-      </Section>
+      </section>
 
-      <ClosingCTA text="30 minutes, no pitch deck needed." />
+      <CtaBand lede="30 minutes, no pitch deck needed." />
     </>
-  )
-}
-
-/**
- * The three groups around a robot, drawn as rings from the outside in.
- * Choose a group to read what a study looks at for them.
- */
-function LayersExplorer() {
-  const [active, setActive] = useState(2)
-  const layer = layers[active]
-
-  return (
-    <div className="mt-14 grid items-center gap-12 rounded-tile bg-paper p-6 sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:p-14">
-      <div className="relative mx-auto aspect-square w-full max-w-[420px]">
-        <svg viewBox="0 0 400 400" className="size-full" aria-hidden="true">
-          {[190, 135, 80].map((r, i) => (
-            <circle
-              key={r}
-              cx="200"
-              cy="200"
-              r={r}
-              className="transition-[fill,stroke] duration-500"
-              fill={i === active ? "var(--color-human-soft)" : i < active ? "var(--color-mist)" : "white"}
-              stroke={i === active ? "var(--color-human-bright)" : "var(--color-hairline)"}
-              strokeWidth={i === active ? 2 : 1}
-            />
-          ))}
-          <circle cx="200" cy="200" r="26" fill="var(--color-robot-mid)" />
-          <text x="200" y="205" textAnchor="middle" className="fill-white text-[13px] font-semibold">
-            Robot
-          </text>
-        </svg>
-        {layers.map((l, i) => (
-          <span
-            key={l.key}
-            className={cn(
-              "absolute left-1/2 -translate-x-1/2 text-center text-[12px] font-medium transition-colors",
-              i === active ? "text-human" : "text-ink-2",
-            )}
-            style={{ top: `${[3.5, 17.5, 31][i]}%` }}
-            aria-hidden="true"
-          >
-            {l.name}
-          </span>
-        ))}
-      </div>
-
-      <div>
-        <div role="tablist" aria-label="Who we study" className="inline-flex flex-wrap gap-1 rounded-full bg-mist p-1">
-          {layers.map((l, i) => (
-            <button
-              key={l.key}
-              role="tab"
-              id={`layer-tab-${l.key}`}
-              aria-selected={i === active}
-              aria-controls="layer-panel"
-              onClick={() => setActive(i)}
-              className={cn(
-                "rounded-full px-4 py-2 text-[14px] transition-all duration-300",
-                i === active ? "bg-white text-ink shadow-[0_1px_4px_rgb(0_0_0/0.12)]" : "text-ink-2 hover:text-ink",
-              )}
-            >
-              {l.name.split(" & ")[0]}
-            </button>
-          ))}
-        </div>
-        <div id="layer-panel" role="tabpanel" aria-labelledby={`layer-tab-${layer.key}`} className="mt-8 min-h-40">
-          <p className="text-[13px] font-medium text-ink-2">Layer {active + 1} of 3</p>
-          <h3 className="text-title mt-2">{layer.name}</h3>
-          <p className="text-lede mt-4 text-pretty text-ink-2">{layer.long}</p>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/** An illustrative report page. Shapes only — no real figures. */
-function ReportMock() {
-  const groups = [
-    { name: "Buyers & decision-makers", bars: [0.72, 0.48, 0.6] },
-    { name: "Staff & operators", bars: [0.55, 0.68, 0.38] },
-    { name: "End users", bars: [0.82, 0.44, 0.7] },
-  ]
-  return (
-    <figure className="relative">
-      <div className="rotate-[1.5deg] rounded-[22px] bg-white p-7 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.35)] sm:p-9">
-        <div className="flex items-center justify-between text-[12px] text-ink-2">
-          <span className="font-semibold text-ink">Human-response study</span>
-          <span>p. 12</span>
-        </div>
-        <p className="mt-6 text-[22px] font-semibold tracking-[-0.02em]">Findings by user group</p>
-        <div className="mt-6 space-y-6">
-          {groups.map((g) => (
-            <div key={g.name}>
-              <p className="text-[13px] font-medium">{g.name}</p>
-              <div className="mt-2 space-y-1.5">
-                {g.bars.map((b, i) => (
-                  <div key={i} className="h-2 rounded-full bg-mist">
-                    <div
-                      className={cn("h-full rounded-full", i === 0 ? "bg-robot-mid" : i === 1 ? "bg-human-bright" : "bg-ink-3")}
-                      style={{ width: `${b * 100}%` }}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-7 space-y-2 border-t border-hairline pt-5">
-          <div className="h-2 w-11/12 rounded-full bg-mist" />
-          <div className="h-2 w-4/5 rounded-full bg-mist" />
-          <div className="h-2 w-2/3 rounded-full bg-mist" />
-        </div>
-      </div>
-      <figcaption className="mt-6 text-center text-[13px] text-ink-2">Illustrative sample of a report page.</figcaption>
-    </figure>
   )
 }

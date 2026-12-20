@@ -1,29 +1,5 @@
-import { Link } from "react-router"
-import logoMark from "@/assets/images/logo-mark.png"
+/** Brand icons for social links (lucide no longer ships brand marks). */
 import { cn } from "@/lib/utils"
-
-export function LogoMark({ className }: { className?: string }) {
-  return <img src={logoMark} alt="" width={24} height={24} className={cn("size-6 object-contain", className)} />
-}
-
-export function Logo({ className, tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
-  return (
-    <Link
-      to="/"
-      aria-label="Humane Robotics Labs, home"
-      className={cn(
-        "group inline-flex items-center gap-2.5 rounded-full text-[15px] font-semibold tracking-[-0.02em]",
-        tone === "dark" ? "text-ink" : "text-white",
-        className,
-      )}
-    >
-      <LogoMark className="transition-transform duration-700 ease-(--ease-apple) group-hover:rotate-[-24deg]" />
-      <span>
-        Humane Robotics <span className={tone === "dark" ? "text-ink-2" : "text-white/60"}>Labs</span>
-      </span>
-    </Link>
-  )
-}
 
 type IconProps = { className?: string }
 
@@ -39,14 +15,6 @@ export function XIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={cn("size-4", className)} fill="currentColor">
       <path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.63 7.58H.49l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93Zm-1.29 19.5h2.04L6.48 3.24H4.3l13.31 17.41Z" />
-    </svg>
-  )
-}
-
-export function SubstackIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={cn("size-4", className)} fill="currentColor">
-      <path d="M22.54 8.25H1.46V5.4h21.08v2.85Zm-21.08 2.6V24L12 18.1 22.54 24V10.85H1.46ZM22.54 0H1.46v2.84h21.08V0Z" />
     </svg>
   )
 }

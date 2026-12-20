@@ -1,182 +1,305 @@
-import { ArrowUpRight } from "lucide-react"
-import hands from "@/assets/images/hands.webp"
-import { ClosingCTA } from "@/components/site/cta"
-import { Founders } from "@/components/site/founders"
-import { ChevronLink } from "@/components/site/links"
-import { FaqList, PageHeader } from "@/components/site/page-parts"
-import { Section, SectionHeading } from "@/components/site/section"
-import { companyFaq, reasons } from "@/data/faq"
-import { site } from "@/data/site"
-import { usePageMeta } from "@/lib/seo"
+import { Link } from "react-router";
+import { CtaBand } from "@/components/site/cta-band";
+import { Mission } from "@/components/site/mission";
+import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
+import { PageHero } from "@/components/site/page-hero";
+import { TeamCard } from "@/components/site/team-card";
+import { companyFaq } from "@/data/faq";
+import { site } from "@/data/site";
+import { team } from "@/data/team";
+import { usePageMeta } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 const story = [
-  { when: "Nov 2025", title: "Started in Japan", text: "The work began in Japan, where people have lived and worked alongside robots for decades." },
-  { when: "May 2026", title: "Incorporated", text: "Humane Robotics Labs was incorporated as a company." },
-  { when: "Today", title: "Boston + Tokyo", text: "We work from Boston and Tokyo with robotics companies across the US, Japan and Europe." },
-]
+  {
+    when: "Nov 2025",
+    iso: "2025-11",
+    title: "Started in Japan",
+    text: "The work began in Japan, where people have lived and worked alongside robots for decades.",
+  },
+  {
+    when: "May 2026",
+    iso: "2026-05",
+    title: "Incorporated",
+    text: "Humane Robotics Labs was incorporated as a company.",
+  },
+  {
+    when: "Today",
+    title: "Boston + Tokyo",
+    text: "We work from Boston and Tokyo with robotics companies across the US, Japan and Europe.",
+  },
+];
+
+const otherWork = [
+  {
+    id: "education",
+    eyebrow: "Education",
+    title: "Education & workshops",
+    text: "Workshops, talks and live sessions that help teams, institutions and the public understand what it takes to live and work well with robots.",
+    to: "/research#webinars",
+    cta: "Reserve a seat",
+  },
+  {
+    id: "policy",
+    eyebrow: "Policy",
+    title: "Policy",
+    text: "We share evidence and briefings with policymakers and the wider field on how people respond to robots, drawing on what we see in Japan, the US and Europe.",
+    to: "/our-work",
+    cta: "Events and talks",
+  },
+];
+
+const h2 =
+  "m-0 text-[28px] leading-[1.1] font-semibold tracking-[-0.02em] md:text-[34px]";
 
 export default function AboutPage() {
   usePageMeta(
     "About",
     "Humane Robotics Labs runs human-response studies for robotics companies. Founding story, team, IEEE P7027 and frequently asked questions.",
-  )
+  );
 
   return (
     <>
-      <div className="bg-mist">
-        <PageHeader
-          eyebrow="About"
-          title="About Humane Robotics Labs."
-          lede="The human layer of robotics. Real-world data on how people respond to robots."
-          align="center"
-        />
-        <div className="relative mx-auto max-w-[1440px]">
-          <img src={hands} alt="A robot hand and a human hand reaching toward each other" className="w-full" />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to bottom, var(--color-mist), transparent 25%, transparent 75%, white), linear-gradient(to right, var(--color-mist), transparent 10%, transparent 90%, var(--color-mist))",
-            }}
-          />
-        </div>
-      </div>
+      <PageHero
+        crumb="About"
+        eyebrow="About"
+        title="About Humane Robotics Labs"
+        lede="The human layer of robotics. Real-world data on how people respond to robots."
+      />
 
-      <Section labelledBy="who-title" className="pt-10 md:pt-12">
-        <div className="container-apple">
-          <h2 id="who-title" className="text-kicker text-ink-2">
-            Who we are, in one breath
-          </h2>
-          <p className="text-title mt-5 max-w-[30ch] text-pretty">
-            Humane Robotics Labs runs human-response studies for robotics companies: how buyers, staff and end users{" "}
-            <span className="text-ink-3">
-              actually respond to a robot, before and during deployment. Every study also adds to an anonymised dataset
-              on how people respond to robots.
-            </span>
-          </p>
-          <p className="mt-8 max-w-xl text-ink-2">Client findings and personal data never leave the client.</p>
-          <ChevronLink to="/robotics-companies" className="mt-6">
-            What we do for robotics companies
-          </ChevronLink>
+      <section aria-labelledby="in-100" className="bg-white">
+        <div className="container-ihr grid gap-8 py-12 md:grid-cols-[1fr_1.4fr] md:gap-14 md:py-[72px]">
+          <Reveal>
+            <p className="eyebrow m-0 mb-3.5 text-teal-text">Who we are</p>
+            <h2 id="in-100" className={h2}>
+              Who we are, in one breath.
+            </h2>
+          </Reveal>
+          <Reveal
+            delay={0.1}
+            className="flex flex-col gap-4 text-[17px] leading-[1.55]"
+          >
+            <p className="m-0">
+              Humane Robotics Labs runs human-response studies for robotics
+              companies: how buyers, staff and end users actually respond to a
+              robot, before and during deployment. Every study also adds to an
+              anonymised dataset on how people respond to robots. Client
+              findings and personal data never leave the client.
+            </p>
+            <p className="m-0 text-[14px]">
+              <Link className="link group" to="/robotics-companies">
+                What we do for robotics companies{" "}
+                <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
+                  →
+                </span>
+              </Link>
+            </p>
+          </Reveal>
         </div>
-      </Section>
+      </section>
 
-      <Section tone="mist" labelledBy="story-title">
-        <div className="container-apple">
-          <SectionHeading id="story-title" kicker="Founding story" title="From Japan to Boston and Tokyo." size="title" />
-          <ol className="relative mt-16 grid gap-10 md:grid-cols-3 md:gap-8">
-            <span aria-hidden="true" className="absolute top-[7px] right-0 left-0 hidden h-px bg-hairline md:block" />
+      <section
+        aria-labelledby="story-title"
+        id="story"
+        className="border-t border-rule bg-paper"
+      >
+        <div className="container-ihr py-12 md:py-[72px]">
+          <Reveal>
+            <p className="eyebrow m-0 mb-3.5 text-teal-text">Founding story</p>
+            <h2 id="story-title" className={cn(h2, "mb-8")}>
+              From Japan to Boston and Tokyo.
+            </h2>
+          </Reveal>
+          <Stagger
+            as="ol"
+            gap={0.14}
+            className="m-0 grid list-none gap-4 p-0 md:grid-cols-3"
+          >
             {story.map((s, i) => (
-              <li key={s.when} className="relative">
-                <span
-                  aria-hidden="true"
-                  className={
-                    i === story.length - 1
-                      ? "relative block size-[15px] rounded-full bg-human-bright ring-4 ring-human-soft"
-                      : "relative block size-[15px] rounded-full border-2 border-ink-3 bg-mist"
-                  }
-                />
-                <p className="mt-6 text-[13px] font-medium text-ink-2">{s.when}</p>
-                <h3 className="text-subtitle mt-1">{s.title}</h3>
-                <p className="mt-3 text-pretty text-ink-2">{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </Section>
-
-      <Section labelledBy="matters-title">
-        <div className="container-apple">
-          <SectionHeading
-            id="matters-title"
-            kicker="Why it matters"
-            title="Robots don’t fail in the lab. They fail with people."
-            size="title"
-            lede="Human–robot interaction is becoming the industry’s next bottleneck. Every study we run adds to an anonymised evidence base on how people respond to robots — so the whole industry can deploy with more confidence."
-          />
-          <ul className="mt-14 grid gap-10 border-t border-hairline pt-10 md:grid-cols-3">
-            {reasons.map((r) => (
-              <li key={r.title}>
-                <h3 className="text-subtitle">{r.title}</h3>
-                <p className="mt-3 text-pretty text-ink-2">{r.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Section>
-
-      <Section id="team" tone="mist" labelledBy="team-title">
-        <div className="container-apple">
-          <SectionHeading id="team-title" kicker="Founders" title="Meet the team." size="title" />
-          <div className="mt-12">
-            <Founders />
-          </div>
-          <div className="mt-5 grid gap-6 rounded-tile bg-deep p-8 text-white md:grid-cols-[1fr_2fr] md:p-10">
-            <div>
-              <p className="text-[13px] text-white/55">Leadership · Volunteer role</p>
-              <h3 className="text-subtitle mt-2">IEEE P7027 working group</h3>
-            </div>
-            <p className="text-pretty text-white/70">
-              Our founders serve as chair and vice-chair of the IEEE P7027 working group. It is unpaid, volunteer work,
-              and it is separate from the studies Humane Robotics Labs runs for clients.
-            </p>
-          </div>
-        </div>
-      </Section>
-
-      <Section labelledBy="other-title">
-        <div className="container-apple">
-          <SectionHeading id="other-title" kicker="Other work" title="Beyond client studies." size="title" />
-          <div className="mt-12 grid gap-5 md:grid-cols-2">
-            <div className="flex flex-col rounded-tile bg-mist p-8 md:p-10">
-              <p className="text-[13px] text-ink-2">Education</p>
-              <h3 className="text-subtitle mt-2">Education & workshops</h3>
-              <p className="mt-3 text-pretty text-ink-2">
-                Workshops, talks and live sessions that help teams, institutions and the public understand what it takes
-                to live and work well with robots.
-              </p>
-              <a
-                href={site.webinarForm}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-auto inline-flex items-center gap-1 pt-8 text-robot hover:underline"
+              <StaggerItem
+                as="li"
+                key={s.title}
+                className="card-lift rounded-soft bg-white p-[26px]"
               >
-                Reserve a seat <ArrowUpRight className="size-4" />
-              </a>
-            </div>
-            <div className="flex flex-col rounded-tile bg-mist p-8 md:p-10">
-              <p className="text-[13px] text-ink-2">Policy</p>
-              <h3 className="text-subtitle mt-2">Policy</h3>
-              <p className="mt-3 text-pretty text-ink-2">
-                We share evidence and briefings with policymakers and the wider field on how people respond to robots,
-                drawing on what we see in Japan, the US and Europe.
+                <p
+                  className={cn(
+                    "eyebrow m-0",
+                    i === story.length - 1
+                      ? "text-coral-text"
+                      : "text-teal-text",
+                  )}
+                >
+                  {s.iso ? <time dateTime={s.iso}>{s.when}</time> : s.when}
+                </p>
+                <h3 className="mt-2.5 mb-1.5 text-[20px] leading-tight font-semibold">
+                  {s.title}
+                </h3>
+                <p className="m-0 text-[14px] leading-[1.5] text-ink-2">
+                  {s.text}
+                </p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+
+      <Mission eyebrow="Why it matters" />
+
+      <section
+        aria-labelledby="team-title"
+        className="border-t border-rule bg-white"
+      >
+        <div className="container-ihr py-12 md:py-[72px]">
+          <Reveal>
+            <p className="eyebrow m-0 mb-3.5 text-teal-text">Founders</p>
+            <h2
+              id="team-title"
+              className="m-0 mb-9 text-[30px] leading-[1.1] font-semibold md:text-[34px]"
+            >
+              Meet the team.
+            </h2>
+          </Reveal>
+          <Stagger
+            as="ul"
+            gap={0.12}
+            className="m-0 grid list-none gap-6 p-0 md:grid-cols-2 md:gap-8"
+          >
+            {team.map((m) => (
+              <StaggerItem
+                as="li"
+                key={m.slug}
+                id={m.slug}
+                className="scroll-mt-24"
+              >
+                <TeamCard member={m} />
+              </StaggerItem>
+            ))}
+          </Stagger>
+          <Reveal
+            as="article"
+            id="leadership"
+            aria-labelledby="leadership-title"
+            className="mt-6 grid scroll-mt-24 gap-3 rounded-soft border border-rule-strong bg-paper p-6 md:mt-8 md:grid-cols-[220px_1fr] md:gap-8 md:p-8"
+          >
+            <div>
+              <p className="eyebrow m-0 text-teal-text">
+                Leadership · Volunteer role
               </p>
-              <ChevronLink to="/our-work" className="mt-auto pt-8">
-                Events and talks
-              </ChevronLink>
+              <h3
+                id="leadership-title"
+                className="mt-2.5 mb-0 text-[18px] leading-tight font-semibold"
+              >
+                IEEE P7027 working group
+              </h3>
             </div>
-          </div>
-        </div>
-      </Section>
-
-      <Section id="faq" tone="mist" labelledBy="faq-title">
-        <div className="container-apple grid gap-12 lg:grid-cols-[1fr_1.6fr]">
-          <div>
-            <SectionHeading id="faq-title" kicker="Frequently asked questions" title="Straight answers." size="title" />
-            <p className="mt-6 text-ink-2">
-              Something else? Write to{" "}
-              <a href={`mailto:${site.email}`} className="text-robot hover:underline">
-                {site.email}
-              </a>
-              .
+            <p className="m-0 text-[15px] leading-[1.55] text-ink-2">
+              Our founders serve as chair and vice-chair of the IEEE P7027
+              working group. It is unpaid, volunteer work, and it is separate
+              from the studies Humane Robotics Labs runs for clients.
             </p>
-          </div>
-          <FaqList items={companyFaq} />
+          </Reveal>
         </div>
-      </Section>
+      </section>
 
-      <ClosingCTA />
+      <section
+        aria-labelledby="other-work-title"
+        id="other-work"
+        className="scroll-mt-20 border-t border-rule bg-paper"
+      >
+        <div className="container-ihr py-12 md:py-[72px]">
+          <Reveal>
+            <p className="eyebrow m-0 mb-3.5 text-teal-text">Other work</p>
+            <h2 id="other-work-title" className={cn(h2, "mb-8")}>
+              Beyond client studies.
+            </h2>
+          </Reveal>
+          <Stagger
+            as="ul"
+            gap={0.12}
+            className="m-0 grid list-none gap-4 p-0 md:grid-cols-2"
+          >
+            {otherWork.map((w) => (
+              <StaggerItem
+                as="li"
+                key={w.id}
+                id={w.id}
+                className="card-lift group rounded-soft bg-white p-[26px]"
+              >
+                <p className="eyebrow m-0 text-teal-text">{w.eyebrow}</p>
+                <h3 className="mt-2.5 mb-2 text-[20px] leading-tight font-semibold">
+                  {w.title}
+                </h3>
+                <p className="m-0 text-[14px] leading-[1.5] text-ink-2">
+                  {w.text}
+                </p>
+                <p className="mt-4 mb-0 text-[14px]">
+                  <Link className="link" to={w.to}>
+                    {w.cta}{" "}
+                    <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
+                      →
+                    </span>
+                  </Link>
+                </p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="faq-title"
+        id="faq"
+        className="border-t border-rule bg-white"
+      >
+        <div className="container-ihr py-12 md:py-[72px]">
+          <Reveal>
+            <p className="eyebrow m-0 mb-3.5 text-teal-text">
+              Frequently asked questions
+            </p>
+            <h2
+              id="faq-title"
+              className="m-0 mb-8 text-[30px] leading-[1.1] font-semibold md:text-[34px]"
+            >
+              Straight answers.
+            </h2>
+          </Reveal>
+          <Stagger
+            as="dl"
+            gap={0.06}
+            className="m-0 grid gap-x-14 gap-y-8 md:grid-cols-2"
+          >
+            {companyFaq.map((f) => (
+              <StaggerItem
+                key={f.q}
+                className="border-t border-rule-strong pt-4"
+              >
+                <dt className="text-[17px] font-semibold">{f.q}</dt>
+                <dd className="m-0 mt-2 text-[15px] leading-[1.55] text-ink-2">
+                  {f.q.startsWith("How do we start") ? (
+                    <>
+                      <Link className="link" to="/contact">
+                        Get in touch
+                      </Link>{" "}
+                      {f.a.replace(/^Get in touch\s*/, "")}
+                    </>
+                  ) : (
+                    f.a
+                  )}
+                </dd>
+              </StaggerItem>
+            ))}
+          </Stagger>
+          <Reveal as="p" className="mt-10 mb-0 text-[14px] text-ink-2">
+            Something else? Write to{" "}
+            <a href={`mailto:${site.email}`} className="link">
+              {site.email}
+            </a>
+            .
+          </Reveal>
+        </div>
+      </section>
+
+      <CtaBand />
     </>
-  )
+  );
 }

@@ -1,6 +1,6 @@
 # Humane Robotics Labs — website
 
-A rebuild of [humanerobot.org](https://www.humanerobot.org) as a React + TypeScript single-page app, with a new Apple-inspired design: quiet neutrals, large type, glass navigation, and one signature scroll moment where the robot hand and the human hand meet.
+A faithful rebuild of [humanerobot.org](https://www.humanerobot.org) as a React + TypeScript single-page app. Layout, type (Space Grotesk and JetBrains Mono), colours and copy follow the original; the additions are motion: word-by-word headlines, staggered section reveals, the handshake and reaching hands converging on load and on scroll, a drifting grid with a pointer light on dark panels, count-up stats, an animated nav underline, in-page video playback and animated glossary filters.
 
 ## Stack
 
@@ -8,7 +8,7 @@ A rebuild of [humanerobot.org](https://www.humanerobot.org) as a React + TypeScr
 - **Tailwind CSS v4** with **shadcn/ui** components (`src/components/ui`)
 - **react-router** with lazy-loaded routes and dynamic segments
 - **motion** for scroll and interaction animation (respects reduced-motion)
-- **cobe** for the WebGL globe, **cmdk** for site search (⌘K / Ctrl K)
+- **cobe** for the WebGL globe on the East–West Corridor panels
 - **react-hook-form** + **zod** for forms
 
 ## Getting started

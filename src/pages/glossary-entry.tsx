@@ -1,9 +1,12 @@
-import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useEffect } from "react"
 import { Link, useParams } from "react-router"
+import { CtaBand } from "@/components/site/cta-band"
+import { Reveal, Stagger, StaggerItem } from "@/components/site/motion"
+import { PageHero } from "@/components/site/page-hero"
 import { getEntry, levelLabel, neighbours, relatedEntries } from "@/data/glossary"
 import { site } from "@/data/site"
 import { usePageMeta } from "@/lib/seo"
+import { cn } from "@/lib/utils"
 import NotFoundPage from "./not-found"
 
 export default function GlossaryEntryPage() {
@@ -21,7 +24,11 @@ export default function GlossaryEntryPage() {
         ? {
             "@context": "https://schema.org",
             "@type": "QAPage",
-            mainEntity: { "@type": "Question", name: entry.title, acceptedAnswer: { "@type": "Answer", text: entry.body } },
+            mainEntity: {
+              "@type": "Question",
+              name: entry.title,
+              acceptedAnswer: { "@type": "Answer", text: entry.body },
+            },
           }
         : {
             "@context": "https://schema.org",
@@ -39,90 +46,110 @@ export default function GlossaryEntryPage() {
 
   const related = relatedEntries(entry)
   const { prev, next } = neighbours(entry)
+  const isQ = entry.type === "question"
 
   return (
-    <>
-      <article key={entry.slug} className="bg-mist">
-        <div className="container-text pt-12 pb-20 md:pt-16 md:pb-28">
-          <nav aria-label="Breadcrumb" className="text-[14px] text-ink-2">
-            <ol className="flex items-center gap-1.5">
-              <li>
-                <Link to="/glossary" className="text-robot hover:underline">
-                  Glossary
-                </Link>
-              </li>
-              <li aria-hidden="true">
-                <ChevronRight className="size-3.5" />
-              </li>
-              <li>
-                <Link to={`/glossary?type=${entry.type}`} className="hover:text-ink hover:underline">
-                  {entry.type === "question" ? "Questions" : "Terms"}
-                </Link>
-              </li>
-            </ol>
-          </nav>
-          <h1 className="text-headline mt-6 text-balance">{entry.title}</h1>
-          <p className="mt-4 text-[15px] text-ink-2">
-            {entry.type === "question" ? "Question" : "Term"}, {levelLabel(entry.level).toLowerCase()} level
-          </p>
-          <p className="text-lede mt-10 text-pretty text-ink">{entry.body}</p>
-          <ul aria-label="Topics" className="mt-10 flex flex-wrap gap-2">
-            {entry.topics.map((t) => (
-              <li key={t}>
-                <Link
-                  to={`/glossary?topic=${encodeURIComponent(t)}`}
-                  className="inline-block rounded-full bg-white px-3.5 py-1.5 text-[13px] text-ink-2 transition-colors hover:bg-robot hover:text-white"
-                >
-                  {t}
-                </Link>
-              </li>
-            ))}
-          </ul>
+    <div key={entry.slug}>
+      <PageHero
+        trail={[{ to: "/glossary", label: "Glossary / FAQ" }]}
+        crumb={entry.title}
+        eyebrow={`${isQ ? "Question" : "Term"} · ${levelLabel(entry.level)}`}
+        title={entry.title}
+      />
+
+      <section className="bg-white">
+        <div className="container-ihr grid gap-10 py-12 md:grid-cols-[1fr_1.4fr] md:gap-14 md:py-[72px]">
+          <Reveal>
+            <p className={cn("eyebrow m-0 mb-3.5", isQ ? "text-coral-text" : "text-teal-text")}>
+              {isQ ? "The short answer" : "Definition"}
+            </p>
+            <ul aria-label="Topics" className="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0">
+              {entry.topics.map((t) => (
+                <li key={t}>
+                  <Link
+                    to={`/glossary?topics=${encodeURIComponent(t)}`}
+                    className="inline-block rounded-full bg-paper px-2.5 py-1 text-[12px] leading-none text-ink-2 transition-colors hover:bg-teal-text hover:text-white"
+                  >
+                    {t}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="m-0 text-[20px] leading-[1.55] text-pretty text-ink md:text-[22px]">{entry.body}</p>
+            <p className="mt-8 mb-0 text-[14px]">
+              <Link to="/glossary" className="link">
+                ← All terms and questions
+              </Link>
+            </p>
+          </Reveal>
         </div>
-      </article>
+      </section>
 
-      {related.length > 0 && (
-        <section aria-labelledby="related-title" className="container-apple py-20 md:py-24">
-          <h2 id="related-title" className="text-title">
-            Related
-          </h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((r) => (
-              <li key={r.slug}>
-                <Link
-                  to={`/glossary/${r.slug}`}
-                  className="flex h-full flex-col rounded-card border border-hairline p-6 transition-colors hover:border-ink-3"
-                >
-                  <span className="text-[12px] text-ink-2">{r.type === "question" ? "Question" : "Term"}</span>
-                  <span className="mt-1.5 text-[17px] leading-snug font-semibold tracking-[-0.02em]">{r.title}</span>
-                  <span className="mt-2 line-clamp-2 text-[15px] text-ink-2">{r.body}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+      {related.length > 0 ? (
+        <section aria-labelledby="related-title" className="border-t border-rule bg-paper">
+          <div className="container-ihr py-12 md:py-[72px]">
+            <Reveal>
+              <p className="eyebrow m-0 mb-3.5 text-teal-text">Keep reading</p>
+              <h2 id="related-title" className="m-0 mb-8 text-[28px] leading-[1.1] font-semibold md:text-[34px]">
+                Related entries.
+              </h2>
+            </Reveal>
+            <Stagger as="ul" gap={0.06} className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((r) => (
+                <StaggerItem as="li" key={r.slug}>
+                  <Link
+                    to={`/glossary/${r.slug}`}
+                    className="card-lift group flex h-full flex-col rounded-soft border border-rule-strong bg-white p-5 text-ink md:p-6"
+                  >
+                    <span className={cn("eyebrow", r.type === "question" ? "text-coral-text" : "text-teal-text")}>
+                      {r.type === "question" ? "Question" : "Term"}
+                    </span>
+                    <span className="mt-2 text-[17px] leading-snug font-semibold transition-colors group-hover:text-teal-text">
+                      {r.title}
+                    </span>
+                    <span className="mt-2 line-clamp-2 text-[14px] leading-[1.55] text-ink-2">{r.body}</span>
+                  </Link>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
         </section>
-      )}
+      ) : null}
 
-      <nav aria-label="Previous and next entry" className="container-apple grid gap-4 pb-24 sm:grid-cols-2">
-        {prev ? (
-          <Link to={`/glossary/${prev.slug}`} className="rounded-tile bg-mist p-6 transition-colors hover:bg-mist-2">
-            <span className="flex items-center gap-1 text-[13px] text-ink-2">
-              <ChevronLeft className="size-4" /> Previous
-            </span>
-            <span className="mt-1.5 block font-semibold tracking-[-0.02em]">{prev.title}</span>
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next && (
-          <Link to={`/glossary/${next.slug}`} className="rounded-tile bg-mist p-6 text-right transition-colors hover:bg-mist-2">
-            <span className="flex items-center justify-end gap-1 text-[13px] text-ink-2">
-              Next <ChevronRight className="size-4" />
-            </span>
-            <span className="mt-1.5 block font-semibold tracking-[-0.02em]">{next.title}</span>
-          </Link>
-        )}
+      <nav aria-label="Previous and next entry" className="border-t border-rule bg-white">
+        <div className="container-ihr grid gap-4 py-10 sm:grid-cols-2">
+          {prev ? (
+            <Link
+              to={`/glossary/${prev.slug}`}
+              className="card-lift group rounded-soft border border-rule-strong bg-white p-5 text-ink"
+            >
+              <span className="eyebrow text-ink-2">
+                <span className="inline-block transition-transform duration-300 group-hover:-translate-x-1">←</span>{" "}
+                Previous
+              </span>
+              <span className="mt-1.5 block font-semibold">{prev.title}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <Link
+              to={`/glossary/${next.slug}`}
+              className="card-lift group rounded-soft border border-rule-strong bg-white p-5 text-right text-ink"
+            >
+              <span className="eyebrow text-ink-2">
+                Next{" "}
+                <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+              </span>
+              <span className="mt-1.5 block font-semibold">{next.title}</span>
+            </Link>
+          ) : null}
+        </div>
       </nav>
-    </>
+
+      <CtaBand />
+    </div>
   )
 }

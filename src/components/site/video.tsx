@@ -1,8 +1,7 @@
-import { ArrowUpRight, Play } from "lucide-react"
-import { useState } from "react"
+import { ArrowUpRight } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { useState } from "react"
 import { videoThumb, youtubeUrl } from "@/data/work"
-import { cn } from "@/lib/utils"
 
 /** Opens a YouTube video in a dialog; the player only loads once asked for. */
 export function VideoDialog({
@@ -18,7 +17,7 @@ export function VideoDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[min(92vw,1100px)] max-w-none! gap-0 overflow-hidden rounded-[22px]! border-0 bg-ink p-0 text-white ring-0 sm:max-w-none">
+      <DialogContent className="w-[min(92vw,1100px)] max-w-none! gap-0 overflow-hidden rounded-[12px]! border border-[rgba(88,166,166,.25)] bg-dark p-0 text-paper ring-0 sm:max-w-none">
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">Video player</DialogDescription>
         <div className="aspect-video w-full bg-black">
@@ -33,12 +32,12 @@ export function VideoDialog({
           )}
         </div>
         <div className="flex items-center justify-between gap-4 px-5 py-4 text-[15px]">
-          <p className="truncate font-medium">{title}</p>
+          <p className="m-0 truncate font-medium">{title}</p>
           <a
             href={youtubeUrl(id)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex shrink-0 items-center gap-1 text-robot-bright hover:underline"
+            className="inline-flex shrink-0 items-center gap-1 text-teal-light hover:text-paper"
           >
             YouTube <ArrowUpRight className="size-4" />
             <span className="sr-only"> (opens in a new tab)</span>
@@ -49,51 +48,36 @@ export function VideoDialog({
   )
 }
 
-export function VideoCard({
-  id,
-  title,
-  meta,
-  className,
-  size = "md",
-}: {
-  id: string
-  title: string
-  meta?: string
-  className?: string
-  size?: "md" | "lg"
-}) {
+/** A video card that plays in a dialog: thumbnail, play button, label and title. */
+export function VideoTile({ id, title, meta }: { id: string; title: string; meta: string }) {
   const [open, setOpen] = useState(false)
-  const thumb = videoThumb(id)
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={cn("group block w-full text-left", className)}
-        aria-label={`Play video: ${title}`}
+        aria-label={`Play: ${title}`}
+        className="card-lift group block h-full w-full cursor-pointer overflow-hidden rounded-soft border border-rule-strong bg-white text-left text-ink"
       >
-        <span className="relative block aspect-video overflow-hidden rounded-card bg-mist-2">
-          {thumb && (
-            <img
-              src={thumb}
-              alt=""
-              loading="lazy"
-              className="size-full object-cover transition-transform duration-700 ease-(--ease-apple) group-hover:scale-[1.03]"
-            />
-          )}
-          <span
-            className={cn(
-              "absolute bottom-3 left-3 grid place-items-center rounded-full bg-white/80 text-ink shadow-sm backdrop-blur-md transition-transform duration-300 group-hover:scale-105",
-              size === "lg" ? "size-12" : "size-10",
-            )}
-          >
-            <Play className="size-4 translate-x-px fill-current" />
+        <div className="relative aspect-video overflow-hidden bg-dark">
+          <img
+            src={videoThumb(id)}
+            alt=""
+            loading="lazy"
+            width={480}
+            height={270}
+            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06]"
+          />
+          <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-coral pl-[3px] text-[14px] text-ink shadow-[0_8px_20px_-6px_rgba(0,0,0,.5)] transition-transform duration-300 group-hover:scale-110">
+              ▶
+            </span>
           </span>
-        </span>
-        {meta && <span className="mt-4 block text-[13px] font-medium text-ink-2">{meta}</span>}
-        <span className={cn("mt-1 block text-pretty font-semibold tracking-[-0.02em]", size === "lg" ? "text-[21px] leading-tight" : "text-[17px] leading-snug")}>
-          {title}
-        </span>
+        </div>
+        <div className="p-4">
+          <p className="eyebrow m-0 text-coral-text">{meta}</p>
+          <h3 className="mt-1.5 mb-0 text-[15px] leading-[1.3] font-semibold">{title}</h3>
+        </div>
       </button>
       <VideoDialog id={id} title={title} open={open} onOpenChange={setOpen} />
     </>

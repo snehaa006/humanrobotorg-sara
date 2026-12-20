@@ -18,15 +18,10 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
-        /* Apple-style pills. Coral is reserved for actions that put you in touch with people. */
-        human:
-          "bg-human-bright text-ink hover:bg-[color-mix(in_srgb,var(--color-human-bright),black_7%)] focus-visible:ring-human-bright/40",
-        ink: "bg-ink text-white hover:bg-[#333336]",
-        robot: "bg-robot text-white hover:bg-[color-mix(in_srgb,var(--color-robot),black_12%)]",
-        light: "bg-white text-ink hover:bg-white/90",
-        glass:
-          "border-white/40 bg-white/55 text-ink backdrop-blur-xl backdrop-saturate-150 hover:bg-white/75",
-        "outline-dark": "border-white/30 bg-transparent text-white hover:bg-white/10",
+        /* Brand pills matching the site's pill utilities. */
+        coral: "bg-coral text-ink hover:bg-coral-dark",
+        ink: "bg-ink text-white hover:bg-dark-2",
+        teal: "bg-teal text-white hover:bg-teal-text",
       },
       size: {
         default:
@@ -40,10 +35,7 @@ const buttonVariants = cva(
         "icon-sm":
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
-        "pill-sm": "h-8 gap-1 rounded-full px-3.5 text-[13px] font-medium tracking-[-0.01em]",
-        pill: "h-11 gap-1.5 rounded-full px-5 text-[15px] font-medium tracking-[-0.01em]",
-        "pill-lg": "h-12 gap-2 rounded-full px-6 text-[17px] font-medium tracking-[-0.015em]",
-        "icon-pill": "size-11 rounded-full",
+        pill: "gap-1.5 rounded-full px-[26px] py-[14px] text-[15px] font-semibold",
       },
     },
     defaultVariants: {
