@@ -1,0 +1,1838 @@
+[
+ {
+  "slug": "are-robots-going-to-take-my-job",
+  "type": "question",
+  "level": "beginner",
+  "title": "Are robots going to take my job?",
+  "body": "Rarely the whole job, and never overnight. Robots follow the same law of scaling as every tool before them: the tractor did not abolish farming, it let one farmer cultivate far more land. Robots will enter the workforce gradually, first amplifying existing practices, then requiring progressively less human input as their capabilities mature. Because the shift is incremental, people have time to adapt their skills and careers. The result is greater output per person. AI paired with a physical presence allows fewer hands to accomplish ever more, expanding what the world can produce. We call this “doing more with the same people,” and advocate for fair retraining along the way.",
+  "topics": [
+   "Society and Work",
+   "Policy and Regulation",
+   "Human-Robot Interaction"
+  ]
+ },
+ {
+  "slug": "are-robots-safe-to-be-around",
+  "type": "question",
+  "level": "beginner",
+  "title": "Are robots safe to be around?",
+  "body": "Treat them as machines, because that is what they are. Until deployment is widespread and regulation has matured, extend them the same caution you would any powerful equipment: a robot can injure a person, and children are especially vulnerable. There is no need to be scared if you encounter one in public. Simply stay aware, keep a sensible distance, and be ready should it move suddenly.",
+  "topics": [
+   "Safety",
+   "Human-Robot Interaction",
+   "Standards"
+  ]
+ },
+ {
+  "slug": "can-a-robot-understand-me",
+  "type": "question",
+  "level": "beginner",
+  "title": "Can a robot understand me?",
+  "body": "Not the way a person does. A robot can turn your words into text, work out what you probably want, and act on it. It has no feelings and no real grasp of meaning, so it can misread tone or intent. Honest design does not pretend otherwise.",
+  "topics": [
+   "Human-Robot Interaction",
+   "AI Models",
+   "Ethics"
+  ]
+ },
+ {
+  "slug": "can-robots-have-emotions-or-feelings",
+  "type": "question",
+  "level": "beginner",
+  "title": "Can robots have emotions or feelings?",
+  "body": "No. A robot can show a smile or a friendly voice, but these are programmed or learned performances, not real feelings. They make interaction easier, and they can also manipulate people, especially children. Clear labeling helps people remember it is a machine.",
+  "topics": [
+   "Human-Robot Interaction",
+   "Ethics",
+   "AI Models"
+  ]
+ },
+ {
+  "slug": "how-do-i-talk-to-or-work-alongside-a-robot-safely",
+  "type": "question",
+  "level": "beginner",
+  "title": "How do I talk to or work alongside a robot safely?",
+  "body": "Treat it like moving machinery. Stay aware of its work area, avoid surprising it from behind, and know where the emergency stop is. Give clear commands if it takes voice input. Follow floor markings and site rules, and if it acts oddly, stop it and report it.",
+  "topics": [
+   "Safety",
+   "Human-Robot Interaction",
+   "Standards"
+  ]
+ },
+ {
+  "slug": "how-do-robots-learn",
+  "type": "question",
+  "level": "beginner",
+  "title": "How do robots learn?",
+  "body": "Mostly by example and by practice. In imitation learning, a person shows the task, often by remote-controlling the robot, and it copies the pattern. In reinforcement learning, the robot tries many times, usually in simulation, and is rewarded when it gets closer. Many robots combine both with large pretrained models.",
+  "topics": [
+   "Robot Learning",
+   "Machine Learning",
+   "AI Models"
+  ]
+ },
+ {
+  "slug": "how-do-robots-see",
+  "type": "question",
+  "level": "beginner",
+  "title": "How do robots see?",
+  "body": "With sensors and software instead of eyes and a brain. Cameras capture images, while depth cameras and LiDAR measure distance. Perception software turns that data into simple facts, like “there is a cup 30 centimeters ahead,” which the robot then acts on.",
+  "topics": [
+   "Perception and Sensing",
+   "Robotics Hardware",
+   "Software and Compute"
+  ]
+ },
+ {
+  "slug": "how-much-energy-do-robots-and-ai-use",
+  "type": "question",
+  "level": "intermediate",
+  "title": "How much energy do robots and AI use?",
+  "body": "The big cost is the data centers that train and run AI models, not the robots themselves. A robot runs on a battery like a power tool or small vehicle. Gartner expects data centers to use 565 terawatt hours in 2026, up from 447 in 2025, so power supply now limits where AI can grow.",
+  "topics": [
+   "Society and Work",
+   "Software and Compute",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "should-robots-look-like-humans",
+  "type": "question",
+  "level": "beginner",
+  "title": "Should robots look like humans?",
+  "body": "Not always. A human shape helps a robot fit spaces and tools built for people. But it can also make people over-trust the machine, or feel uneasy when it looks almost human. Many jobs are better done by a simple arm, cart, or drone. Form should follow function and honesty.",
+  "topics": [
+   "Human-Robot Interaction",
+   "Ethics",
+   "Robot Types"
+  ]
+ },
+ {
+  "slug": "what-are-drones",
+  "type": "question",
+  "level": "beginner",
+  "title": "What are drones?",
+  "body": "Drones are aircraft that fly without a pilot on board, controlled remotely or by software. Small ones use spinning rotors and carry cameras for filming, inspection, farming, and delivery. Because they fly over people and property, airspace and privacy rules govern where they can go.",
+  "topics": [
+   "Robot Types",
+   "Robotics Hardware",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "what-are-robots-made-of",
+  "type": "question",
+  "level": "intermediate",
+  "title": "What are robots made of?",
+  "body": "Mostly metals like aluminum, steel, and titanium for the frame, copper for wiring, plus carbon fiber, plastics, and silicone. The most important materials are rare earth elements, especially neodymium and dysprosium, which make the strong magnets inside electric motors. China did about 60 percent of the mining and 91 percent of the refining in 2024, and its recent export controls caused shortages and higher prices. Robots and electric cars need the same magnets, so supply is a real policy issue.",
+  "topics": [
+   "Materials and Supply Chain",
+   "Robotics Hardware",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "what-are-the-components-of-robots",
+  "type": "question",
+  "level": "beginner",
+  "title": "What are the components of robots?",
+  "body": "Most robots share the same building blocks. Sensors take in the world, like cameras and force sensors. Motors and other actuators create movement, with gearboxes adjusting the force. A controller and onboard computer make decisions, powered by a battery or a cable. An end effector, like a gripper or tool, does the work, all mounted on a frame. Factory arms, warehouse robots, drones, surgical robots, and humanoids mix these same parts in different ways.",
+  "topics": [
+   "Robotics Hardware",
+   "Basics",
+   "Robot Types"
+  ]
+ },
+ {
+  "slug": "what-are-the-different-kinds-of-models-that-power-robots",
+  "type": "question",
+  "level": "advanced",
+  "title": "What are the different kinds of models that power robots?",
+  "body": "Robots use different AI than chatbots because they must produce movement, not text. Vision-Language-Action models (VLAs) take camera images and an instruction and output motor actions. World models predict how a scene will change. World action models (WAMs) also output the moves to cause it. ACT is an imitation method that predicts short chunks of actions so motion stays smooth. Companies often start from robot foundation models like pi0, Gemini Robotics, or NVIDIA GR00T and fine-tune them.",
+  "topics": [
+   "AI Models",
+   "Robot Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "what-does-humane-robotics-labs-mean-by-humane-robotics",
+  "type": "question",
+  "level": "beginner",
+  "title": "What does Humane Robotics Labs mean by humane robotics?",
+  "body": "Robots that respect people's safety, dignity, consent, and privacy, so daily contact with them feels natural rather than stressful. We work toward this by studying how real people respond to robots, and by sharing what we learn with the companies that build them. Our phrase “doing more with the same people” means robots should expand what people can do, not shrink the workforce.",
+  "topics": [
+   "Ethics",
+   "Human-Robot Interaction",
+   "Society and Work"
+  ]
+ },
+ {
+  "slug": "what-happens-to-a-robots-data-and-my-privacy",
+  "type": "question",
+  "level": "intermediate",
+  "title": "What happens to a robot's data and my privacy?",
+  "body": "Robots with cameras and microphones can record your face, voice, home, and habits. Some keep that data on the device, others send it to the cloud, and policies vary. Good practice is to collect the least data needed, store it securely, and let you see and delete it. Ask before you buy or work with one.",
+  "topics": [
+   "Data and Privacy",
+   "Ethics",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "what-is-a-chatbot-or-llm",
+  "type": "question",
+  "level": "beginner",
+  "title": "What is a chatbot or LLM?",
+  "body": "A chatbot is a program you talk to in plain language. Most run on a large language model, or LLM, an AI trained on huge amounts of text to predict the next word and write fluent replies. Common ones in 2026 include ChatGPT (OpenAI), Gemini (Google), Claude (Anthropic), Microsoft Copilot, Grok (xAI), Meta's Llama, and DeepSeek, with ChatGPT the most used at about 54 percent of visits. They are good at writing and summarizing but can be confidently wrong, and a chatbot is not a robot.",
+  "topics": [
+   "AI Models",
+   "Basics",
+   "Machine Learning"
+  ]
+ },
+ {
+  "slug": "what-is-a-cobot",
+  "type": "question",
+  "level": "beginner",
+  "title": "What is a cobot?",
+  "body": "A cobot, short for collaborative robot, works in the same space as people without a safety cage. It moves slowly and gently enough that contact does not injure. Cobots do jobs like assembly and packaging next to workers, and safety guidance like ISO/TS 15066 sets their limits.",
+  "topics": [
+   "Robot Types",
+   "Safety",
+   "Human-Robot Interaction"
+  ]
+ },
+ {
+  "slug": "what-is-a-companion-robot",
+  "type": "question",
+  "level": "beginner",
+  "title": "What is a companion robot?",
+  "body": "A companion robot keeps people company, gives reminders, or offers a sense of presence, often for older adults or people living alone. It can ease loneliness and help with routines. It also raises questions about emotional attachment, honesty, and the personal data it collects.",
+  "topics": [
+   "Robot Types",
+   "Ethics",
+   "Human-Robot Interaction"
+  ]
+ },
+ {
+  "slug": "what-is-a-humanoid-robot",
+  "type": "question",
+  "level": "beginner",
+  "title": "What is a humanoid robot?",
+  "body": "A humanoid robot has a human-like body, usually a torso, arms, legs, and a head, so it can work in spaces built for people. Balancing on two legs and using hands are very hard. In 2026 most humanoids are in factory and warehouse pilots, not homes.",
+  "topics": [
+   "Robot Types",
+   "Human-Robot Interaction",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "what-is-a-robot",
+  "type": "question",
+  "level": "beginner",
+  "title": "What is a robot?",
+  "body": "A robot is a machine that senses its surroundings, decides what to do, and physically acts, with some independence. That sense-think-act loop separates it from a toaster, which just runs a fixed cycle. Robots range from factory arms and warehouse carts to drones, surgical systems, and walking humanoids.",
+  "topics": [
+   "Basics",
+   "Robot Types",
+   "Robotics Hardware"
+  ]
+ },
+ {
+  "slug": "what-is-a-self-driving-car-and-is-it-a-robot",
+  "type": "question",
+  "level": "intermediate",
+  "title": "What is a self-driving car and is it a robot?",
+  "body": "Yes, it is a robot on wheels. The industry rates cars from Level 0 (no automation) to Level 5 (drives itself anywhere). Cars you can buy today top out at Level 2, so you are still the driver. Only limited robotaxi services like Waymo run at Level 4. Marketing terms often overstate this.",
+  "topics": [
+   "Robot Types",
+   "Safety",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "what-is-a-surgical-robot",
+  "type": "question",
+  "level": "intermediate",
+  "title": "What is a surgical robot?",
+  "body": "A surgical robot lets a surgeon operate through tiny cuts with steadier, finer movements than a hand alone. The surgeon controls it in real time, so it is not acting on its own. Benefits include smaller incisions and faster recovery. Because a person stays in control, responsibility stays clear.",
+  "topics": [
+   "Robot Types",
+   "Safety",
+   "Human-Robot Interaction"
+  ]
+ },
+ {
+  "slug": "what-is-a-world-model",
+  "type": "question",
+  "level": "advanced",
+  "title": "What is a world model?",
+  "body": "A world model is an AI that learns how a scene changes over time, so it can predict what happens next. Think of it as an internal simulator of the physical world. Examples include NVIDIA Cosmos and Google DeepMind's Genie 3. Robots can use one to plan and practice before acting.",
+  "topics": [
+   "AI Models",
+   "Robot Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "what-is-ai",
+  "type": "question",
+  "level": "beginner",
+  "title": "What is AI?",
+  "body": "AI is software that does tasks we usually link with human thinking, like recognizing images, understanding language, or making decisions. Most modern AI learns patterns from lots of examples instead of following hand-written rules. It is powerful but narrow: good at what it was trained on, and prone to failing outside that.",
+  "topics": [
+   "Basics",
+   "AI Models",
+   "Machine Learning"
+  ]
+ },
+ {
+  "slug": "what-is-embodied-ai",
+  "type": "question",
+  "level": "intermediate",
+  "title": "What is embodied AI?",
+  "body": "Embodied AI is intelligence inside a physical body, like a robot, that learns by sensing and acting in the real world. It is much harder than a chatbot because the world does not pause and small errors add up fast. It is the core of modern robotics research.",
+  "topics": [
+   "AI Models",
+   "Robot Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "what-is-human-robot-interaction",
+  "type": "question",
+  "level": "beginner",
+  "title": "What is human-robot interaction?",
+  "body": "Human-robot interaction, or HRI, is the study of how people and robots communicate, share space, and work together. It covers practical things like how a robot signals its next move, and social things like trust and comfort. Good HRI makes robots predictable and easy to read. It is the heart of our work.",
+  "topics": [
+   "Human-Robot Interaction",
+   "Ethics",
+   "Society and Work"
+  ]
+ },
+ {
+  "slug": "what-is-simulation-and-why-do-robot-companies-use-it",
+  "type": "question",
+  "level": "intermediate",
+  "title": "What is simulation and why do robot companies use it?",
+  "body": "Simulation is a virtual copy of the world where a robot can practice safely, quickly, and cheaply. A robot can try a task millions of times overnight without wearing out or hurting anyone. The catch is the sim-to-real gap: skills that work in the clean virtual world can fail in messy reality.",
+  "topics": [
+   "Robot Learning",
+   "Software and Compute",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "what-is-teleoperation",
+  "type": "question",
+  "level": "intermediate",
+  "title": "What is teleoperation?",
+  "body": "Teleoperation means a person controls a robot remotely in real time, like a surgeon guiding instruments or an operator driving a warehouse robot from a screen. It is used when a task is too hard for autonomy or too risky for a person. Recorded teleoperation is also a main source of robot training data.",
+  "topics": [
+   "Control and Motion",
+   "Robot Learning",
+   "Human-Robot Interaction"
+  ]
+ },
+ {
+  "slug": "what-is-the-difference-between-automation-and-ai",
+  "type": "question",
+  "level": "beginner",
+  "title": "What is the difference between automation and AI?",
+  "body": "Automation follows fixed rules and does a task the same way every time, like a dishwasher cycle. AI learns patterns from data and can handle situations it was never explicitly programmed for. Many useful robots are pure automation, which is often the safest choice. AI adds flexibility but also unpredictability.",
+  "topics": [
+   "Basics",
+   "AI Models",
+   "Society and Work"
+  ]
+ },
+ {
+  "slug": "what-is-the-difference-between-llms-and-robots",
+  "type": "question",
+  "level": "intermediate",
+  "title": "What is the difference between LLMs and robots?",
+  "body": "An LLM handles language, while a robot is a physical machine that senses and acts in the real world. An LLM can help power a robot, for example by turning your request into a plan, but the robot still needs its own systems for seeing, moving, and staying safe. Chatbot mistakes are annoying. Humanoid mistakes can hurt someone, so robots need their own rules covering physical safety, consent before touching or recording you, dignity, privacy, and predictable behavior around people.",
+  "topics": [
+   "AI Models",
+   "Policy and Regulation",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "what-is-the-eu-ai-act-and-does-it-cover-robots",
+  "type": "question",
+  "level": "advanced",
+  "title": "What is the EU AI Act and does it cover robots?",
+  "body": "The EU AI Act is Europe's law for AI, in force since 2024, which sorts systems by risk and puts the strictest duties on high-risk uses. Robots are covered mainly through the separate Machinery Regulation, which applies from January 2027. So an AI robot in Europe faces rules for the AI, the machine, and any personal data it collects.",
+  "topics": [
+   "Policy and Regulation",
+   "Standards",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "what-is-the-uncanny-valley",
+  "type": "question",
+  "level": "beginner",
+  "title": "What is the uncanny valley?",
+  "body": "The uncanny valley is the uneasy feeling people get from something that looks almost human but slightly off, like a lifelike face with stiff movement. Comfort rises as a design gets more human, then drops sharply when small flaws feel wrong. Designers often choose a friendly, clearly machine look to avoid it.",
+  "topics": [
+   "Human-Robot Interaction",
+   "Ethics",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "what-laws-or-rules-exist-for-robots-today",
+  "type": "question",
+  "level": "advanced",
+  "title": "What laws or rules exist for robots today?",
+  "body": "There is no single robot law, but many rules already apply. ISO 10218 covers industrial robots, ISO/TS 15066 covers cobots, and ISO 13482 covers some personal-care robots. Europe adds the AI Act and Machinery Regulation, China issued its first national humanoid standards in 2026, and privacy laws apply whenever a robot records people. Rules for humanoids in public and homes still have gaps.",
+  "topics": [
+   "Policy and Regulation",
+   "Standards",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "who-is-responsible-when-a-robot-causes-harm",
+  "type": "question",
+  "level": "advanced",
+  "title": "Who is responsible when a robot causes harm?",
+  "body": "Usually a person or company, not the robot. It could be the maker if the design was faulty, the employer or operator if it was misused, or the installer who set it up. AI that behaves unpredictably makes blame harder to assign. Clear records and human oversight keep responsibility traceable.",
+  "topics": [
+   "Policy and Regulation",
+   "Ethics",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "why-do-robots-fail-at-simple-tasks-humans-find-easy",
+  "type": "question",
+  "level": "intermediate",
+  "title": "Why do robots fail at simple tasks humans find easy?",
+  "body": "Because “easy” for people is not easy at all. Walking on gravel or folding a towel uses skills evolution built into us over millions of years, so they feel effortless. A robot has to rebuild all of that from sensors and code. This is Moravec's paradox: math is easy for machines, movement is hard.",
+  "topics": [
+   "Robot Learning",
+   "Basics",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "why-do-robots-need-so-much-data",
+  "type": "question",
+  "level": "intermediate",
+  "title": "Why do robots need so much data?",
+  "body": "Because they learn from examples, and the more good examples they see, the better they handle new situations. Text for chatbots exists in vast amounts online, but robot data must be collected action by action, often by a person remote-controlling the robot. That is slow and expensive, so companies also use simulation and shared datasets.",
+  "topics": [
+   "Robot Learning",
+   "Data and Privacy",
+   "Machine Learning"
+  ]
+ },
+ {
+  "slug": "act-action-chunking-with-transformers",
+  "type": "term",
+  "level": "advanced",
+  "title": "ACT (Action Chunking with Transformers)",
+  "body": "A robot learning method that predicts a short chunk of future actions at once, which keeps motion smooth. It comes from the ALOHA project and learns by copying human demonstrations.",
+  "topics": [
+   "Robot Learning",
+   "AI Models",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "actuator",
+  "type": "term",
+  "level": "beginner",
+  "title": "Actuator",
+  "body": "The part of a robot that creates movement, like a muscle. Common types are electric motors, hydraulic cylinders, and pneumatic pistons.",
+  "topics": [
+   "Robotics Hardware",
+   "Control and Motion",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "agv-automated-guided-vehicle",
+  "type": "term",
+  "level": "beginner",
+  "title": "AGV (automated guided vehicle)",
+  "body": "A wheeled robot that moves materials along fixed routes, following wires, magnets, or markers in the floor. Reliable but not flexible.",
+  "topics": [
+   "Robot Types",
+   "Control and Motion",
+   "Society and Work"
+  ]
+ },
+ {
+  "slug": "alignment",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Alignment",
+  "body": "The work of making an AI's behavior match what people actually want, so it helps and avoids harm. It gets harder as systems become more capable.",
+  "topics": [
+   "Ethics",
+   "AI Models",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "amr-autonomous-mobile-robot",
+  "type": "term",
+  "level": "beginner",
+  "title": "AMR (autonomous mobile robot)",
+  "body": "A mobile robot that navigates on its own using sensors and maps, avoiding obstacles rather than following fixed tracks. Common in warehouses and hospitals.",
+  "topics": [
+   "Robot Types",
+   "Control and Motion",
+   "Perception and Sensing"
+  ]
+ },
+ {
+  "slug": "anthropomorphism",
+  "type": "term",
+  "level": "beginner",
+  "title": "Anthropomorphism",
+  "body": "The human habit of seeing feelings and intentions in non-human things, including robots. It makes interaction feel friendly but can mislead people about what a machine really is.",
+  "topics": [
+   "Human-Robot Interaction",
+   "Ethics",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "automation-bias",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Automation bias",
+  "body": "The tendency to over-trust automated systems and stop checking their work. It can lead someone to accept a bad robot decision because “the machine said so.”",
+  "topics": [
+   "Human-Robot Interaction",
+   "Safety",
+   "Ethics"
+  ]
+ },
+ {
+  "slug": "autonomy-levels",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Autonomy levels",
+  "body": "A scale describing how much a machine does on its own versus how much a human controls. The best-known example is the 0 to 5 scale for self-driving cars.",
+  "topics": [
+   "Control and Motion",
+   "Policy and Regulation",
+   "Standards"
+  ]
+ },
+ {
+  "slug": "battery-energy-density",
+  "type": "term",
+  "level": "beginner",
+  "title": "Battery / energy density",
+  "body": "A battery stores the energy a mobile robot runs on. Energy density is how much energy fits in a given weight, which limits how long legged robots can work.",
+  "topics": [
+   "Robotics Hardware",
+   "Materials and Supply Chain",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "behavior-cloning",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Behavior cloning",
+  "body": "The simplest form of imitation learning, where a robot copies recorded human actions directly. It is easy to set up but fails in situations it never saw.",
+  "topics": [
+   "Robot Learning",
+   "Machine Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "benchmark",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Benchmark",
+  "body": "A standard test used to compare AI models or robots on the same task. Useful for measuring progress, but a model can be tuned to the test rather than reality.",
+  "topics": [
+   "Machine Learning",
+   "Robot Learning",
+   "Software and Compute"
+  ]
+ },
+ {
+  "slug": "bias",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Bias",
+  "body": "When an AI produces skewed or unfair results, usually because its training data was unbalanced. In robots, this could mean recognizing some people less reliably than others.",
+  "topics": [
+   "Ethics",
+   "Machine Learning",
+   "Data and Privacy"
+  ]
+ },
+ {
+  "slug": "brushless-dc-motor",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Brushless DC motor",
+  "body": "An efficient, long-lasting electric motor with no physical brushes to wear out. It is common in drones and robot joints and usually relies on rare earth magnets.",
+  "topics": [
+   "Robotics Hardware",
+   "Control and Motion",
+   "Materials and Supply Chain"
+  ]
+ },
+ {
+  "slug": "camera-computer-vision",
+  "type": "term",
+  "level": "beginner",
+  "title": "Camera / computer vision",
+  "body": "A camera captures images, and computer vision is the software that makes sense of them. It is the most common way robots see, but struggles in poor light.",
+  "topics": [
+   "Perception and Sensing",
+   "Software and Compute",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "care-robot",
+  "type": "term",
+  "level": "beginner",
+  "title": "Care robot",
+  "body": "A robot that helps with health or daily tasks, like helping someone stand or reminding them to take medicine. It needs high standards for safety, consent, and privacy.",
+  "topics": [
+   "Robot Types",
+   "Human-Robot Interaction",
+   "Ethics"
+  ]
+ },
+ {
+  "slug": "chassis",
+  "type": "term",
+  "level": "beginner",
+  "title": "Chassis",
+  "body": "The main frame of a robot that everything else attaches to. It is usually made of aluminum, steel, or carbon fiber, balancing weight against strength.",
+  "topics": [
+   "Robotics Hardware",
+   "Materials and Supply Chain",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "cobot",
+  "type": "term",
+  "level": "beginner",
+  "title": "Cobot",
+  "body": "A collaborative robot built to work next to people without a cage, moving gently enough that contact does not injure. Common for assembly and packaging.",
+  "topics": [
+   "Robot Types",
+   "Safety",
+   "Human-Robot Interaction"
+  ]
+ },
+ {
+  "slug": "compliant-control-impedance-control",
+  "type": "term",
+  "level": "advanced",
+  "title": "Compliant control / impedance control",
+  "body": "Control that lets a robot give a little when it meets resistance, like a spring, instead of pushing rigidly. Essential for safe contact with people and objects.",
+  "topics": [
+   "Control and Motion",
+   "Safety",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "consent-in-human-robot-interaction",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Consent (in human-robot interaction)",
+  "body": "A person knowingly agreeing before a robot touches them, records them, or acts for them. It should be clear and ongoing, not buried in fine print.",
+  "topics": [
+   "Ethics",
+   "Human-Robot Interaction",
+   "Data and Privacy"
+  ]
+ },
+ {
+  "slug": "context-window",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Context window",
+  "body": "How much text an AI language model can consider at once, like its short-term memory. Once it fills up, older content drops out of view.",
+  "topics": [
+   "AI Models",
+   "Machine Learning",
+   "Software and Compute"
+  ]
+ },
+ {
+  "slug": "controller-control-loop",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Controller / control loop",
+  "body": "The controller decides how a robot moves. The control loop is the constant cycle of sensing, comparing to the goal, and correcting, repeated many times per second.",
+  "topics": [
+   "Control and Motion",
+   "Software and Compute",
+   "Robotics Hardware"
+  ]
+ },
+ {
+  "slug": "cybersecurity-for-robots",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Cybersecurity for robots",
+  "body": "Protecting robots from hacking and tampering. A hacked robot is not just a data risk, because an attacker could take over how it moves.",
+  "topics": [
+   "Software and Compute",
+   "Safety",
+   "Data and Privacy"
+  ]
+ },
+ {
+  "slug": "deep-learning",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Deep learning",
+  "body": "A type of machine learning that uses neural networks with many layers to find complex patterns in large amounts of data. It powers most modern AI.",
+  "topics": [
+   "Machine Learning",
+   "AI Models",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "degrees-of-freedom",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Degrees of freedom",
+  "body": "The number of independent ways a robot can move. A simple gripper may have one, while a humanoid can have dozens. More freedom means more flexibility and more complexity.",
+  "topics": [
+   "Robotics Hardware",
+   "Control and Motion",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "deployment",
+  "type": "term",
+  "level": "beginner",
+  "title": "Deployment",
+  "body": "Putting a robot or AI to work in the real world, outside the lab. It is where hidden problems show up, so safety decisions must be settled first.",
+  "topics": [
+   "Society and Work",
+   "Safety",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "depth-camera",
+  "type": "term",
+  "level": "beginner",
+  "title": "Depth camera",
+  "body": "A camera that measures how far away things are, giving the robot a 3D view. It helps with grasping and avoiding obstacles.",
+  "topics": [
+   "Perception and Sensing",
+   "Robotics Hardware",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "dexterous-hand",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Dexterous hand",
+  "body": "A robot hand with multiple fingers and joints, built to handle objects with human-like skill. Powerful but complex, costly, and hard to control.",
+  "topics": [
+   "Robotics Hardware",
+   "Control and Motion",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "diffusion-policy",
+  "type": "term",
+  "level": "advanced",
+  "title": "Diffusion policy",
+  "body": "A method that generates robot actions the way image generators build pictures from noise, refining a rough plan into smooth motion. Good at tasks with several valid solutions.",
+  "topics": [
+   "Robot Learning",
+   "AI Models",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "digital-twin",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Digital twin",
+  "body": "A detailed virtual copy of a real robot, machine, or factory, kept in sync with the real thing. Used to test changes and predict problems safely.",
+  "topics": [
+   "Software and Compute",
+   "Robot Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "domain-randomization",
+  "type": "term",
+  "level": "advanced",
+  "title": "Domain randomization",
+  "body": "A training trick where a robot practices in simulation with wildly varied lighting, colors, and physics, so the real world looks like just another variation.",
+  "topics": [
+   "Robot Learning",
+   "Software and Compute",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "drone-uav",
+  "type": "term",
+  "level": "beginner",
+  "title": "Drone / UAV",
+  "body": "An aircraft that flies without a pilot on board. Drones carry cameras and sensors for filming, inspection, and delivery, and are governed by airspace and privacy rules.",
+  "topics": [
+   "Robot Types",
+   "Robotics Hardware",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "edge-computing",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Edge computing",
+  "body": "Processing data on or near the robot instead of in a distant data center. It cuts delay, works without a connection, and keeps sensitive data local.",
+  "topics": [
+   "Software and Compute",
+   "Data and Privacy",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "embodied-ai",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Embodied AI",
+  "body": "Intelligence inside a physical body that senses and acts in the real world, unlike software that only handles text or images. It must cope with real physics and timing.",
+  "topics": [
+   "AI Models",
+   "Robot Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "encoder",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Encoder",
+  "body": "A sensor that measures the position or rotation of a motor or joint, telling the robot exactly where its parts are. Without it, movement would be blind.",
+  "topics": [
+   "Perception and Sensing",
+   "Robotics Hardware",
+   "Control and Motion"
+  ]
+ },
+ {
+  "slug": "end-effector-gripper",
+  "type": "term",
+  "level": "beginner",
+  "title": "End effector / gripper",
+  "body": "The tool at the end of a robot arm that does the actual work, such as a gripper, suction cup, or welder. It is the robot's working hand.",
+  "topics": [
+   "Robotics Hardware",
+   "Control and Motion",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "exoskeleton",
+  "type": "term",
+  "level": "beginner",
+  "title": "Exoskeleton",
+  "body": "A wearable robotic frame that supports or boosts a person's own movement, like helping a worker lift or a patient walk. The person stays in control.",
+  "topics": [
+   "Robot Types",
+   "Human-Robot Interaction",
+   "Society and Work"
+  ]
+ },
+ {
+  "slug": "explainability",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Explainability",
+  "body": "How well people can understand why an AI or robot made a decision. Many modern models are black boxes, which is a problem when something goes wrong.",
+  "topics": [
+   "Ethics",
+   "AI Models",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "fail-safe-emergency-stop",
+  "type": "term",
+  "level": "beginner",
+  "title": "Fail-safe / emergency stop",
+  "body": "A fail-safe moves a robot to a safe state when something goes wrong. An emergency stop is the button that halts it immediately. Both are required near people.",
+  "topics": [
+   "Safety",
+   "Control and Motion",
+   "Standards"
+  ]
+ },
+ {
+  "slug": "fine-tuning",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Fine-tuning",
+  "body": "Training an already-trained model a bit more on specific data for a particular job. It is how companies adapt a general robot model to their own robot.",
+  "topics": [
+   "Machine Learning",
+   "AI Models",
+   "Robot Learning"
+  ]
+ },
+ {
+  "slug": "fleet-management",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Fleet management",
+  "body": "The software and practice of running many robots at once, tracking their tasks, charging, updates, and health. Essential once robots are deployed at scale.",
+  "topics": [
+   "Software and Compute",
+   "Society and Work",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "force-torque-sensor",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Force/torque sensor",
+  "body": "A sensor that measures pushing and twisting forces, usually at a robot's wrist. It gives the robot a sense of feel for delicate tasks and safe contact.",
+  "topics": [
+   "Perception and Sensing",
+   "Control and Motion",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "foundation-model",
+  "type": "term",
+  "level": "advanced",
+  "title": "Foundation model",
+  "body": "A large AI model trained on broad data that can be adapted to many tasks. LLMs are one kind; robot versions include RT-2, pi0, and NVIDIA GR00T.",
+  "topics": [
+   "AI Models",
+   "Robot Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "functional-safety",
+  "type": "term",
+  "level": "advanced",
+  "title": "Functional safety",
+  "body": "The engineering discipline of making sure safety features keep working even when parts fail, using redundancy and testing. It underpins emergency stops and safe speed limits.",
+  "topics": [
+   "Safety",
+   "Standards",
+   "Control and Motion"
+  ]
+ },
+ {
+  "slug": "generalist-robot-policy",
+  "type": "term",
+  "level": "advanced",
+  "title": "Generalist robot policy",
+  "body": "A single AI model that can perform many different robot tasks, rather than one model per task. It is the goal of most robot foundation models.",
+  "topics": [
+   "Robot Learning",
+   "AI Models",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "gpu",
+  "type": "term",
+  "level": "beginner",
+  "title": "GPU",
+  "body": "A chip that does many calculations at once, which makes it ideal for training and running AI. GPUs power both data centers and some robots' onboard brains.",
+  "topics": [
+   "Software and Compute",
+   "AI Models",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "guardrails",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Guardrails",
+  "body": "Built-in limits that stop an AI or robot from doing unsafe or unwanted things, like capping a robot's speed or force. A safety layer on top of the model.",
+  "topics": [
+   "Safety",
+   "AI Models",
+   "Ethics"
+  ]
+ },
+ {
+  "slug": "hallucination",
+  "type": "term",
+  "level": "beginner",
+  "title": "Hallucination",
+  "body": "When an AI states something false as if it were true, because it predicts plausible words rather than checking facts. A robot acting on one could make a wrong move.",
+  "topics": [
+   "AI Models",
+   "Machine Learning",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "harmonic-drive-gearbox",
+  "type": "term",
+  "level": "advanced",
+  "title": "Harmonic drive / gearbox",
+  "body": "A gearbox trades motor speed for force. A harmonic drive is a compact, very precise gearbox popular in robot joints because it has almost no slack.",
+  "topics": [
+   "Robotics Hardware",
+   "Control and Motion",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "human-in-the-loop",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Human in the loop",
+  "body": "A person is directly involved in a system's decisions, approving or correcting actions before they happen. Slower, but safer and easier to hold accountable.",
+  "topics": [
+   "Human-Robot Interaction",
+   "Safety",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "human-on-the-loop",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Human on the loop",
+  "body": "A person supervises an autonomous system and can step in, but does not approve every action. A middle ground between full autonomy and human in the loop.",
+  "topics": [
+   "Human-Robot Interaction",
+   "Safety",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "humanoid-robot",
+  "type": "term",
+  "level": "beginner",
+  "title": "Humanoid robot",
+  "body": "A robot with a broadly human body shape so it can work in human spaces and use human tools. Balance and hands make it especially hard to build.",
+  "topics": [
+   "Robot Types",
+   "Human-Robot Interaction",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "hydraulic-vs-electric-actuation",
+  "type": "term",
+  "level": "advanced",
+  "title": "Hydraulic vs electric actuation",
+  "body": "Hydraulic joints use pressurized fluid and deliver huge force but are heavy and leak-prone. Electric motors are cleaner and more precise, and now dominate modern humanoids and cobots.",
+  "topics": [
+   "Robotics Hardware",
+   "Control and Motion",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "imitation-learning",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Imitation learning",
+  "body": "Teaching a robot by showing it examples of a task, usually recorded from a person, so it copies what it saw. Fast, but weak in unfamiliar situations.",
+  "topics": [
+   "Robot Learning",
+   "Machine Learning",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "imu-inertial-measurement-unit",
+  "type": "term",
+  "level": "intermediate",
+  "title": "IMU (inertial measurement unit)",
+  "body": "A small sensor that measures motion and orientation, telling a robot how it is tilting, turning, and accelerating. Essential for balance in legged and flying robots.",
+  "topics": [
+   "Perception and Sensing",
+   "Control and Motion",
+   "Robotics Hardware"
+  ]
+ },
+ {
+  "slug": "industrial-robot-arm",
+  "type": "term",
+  "level": "beginner",
+  "title": "Industrial robot arm",
+  "body": "A jointed mechanical arm used in factories for welding, painting, and assembly. Fast and precise, but usually caged because it cannot sense people.",
+  "topics": [
+   "Robot Types",
+   "Robotics Hardware",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "inference",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Inference",
+  "body": "Using a trained AI model to produce an answer or action, as opposed to training it. It happens every time a chatbot answers or a robot decides its next move.",
+  "topics": [
+   "Machine Learning",
+   "Software and Compute",
+   "AI Models"
+  ]
+ },
+ {
+  "slug": "inverse-kinematics",
+  "type": "term",
+  "level": "advanced",
+  "title": "Inverse kinematics",
+  "body": "The math a robot uses to work out which joint angles will put its hand or tool at a desired spot. It runs constantly behind every reach or step.",
+  "topics": [
+   "Control and Motion",
+   "Software and Compute",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "iso-10218",
+  "type": "term",
+  "level": "advanced",
+  "title": "ISO 10218",
+  "body": "The main international safety standard for industrial robots and their installation. Updated in 2025 to focus more on how robots are used, not just built.",
+  "topics": [
+   "Standards",
+   "Safety",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "iso-13482",
+  "type": "term",
+  "level": "advanced",
+  "title": "ISO 13482",
+  "body": "An international safety standard for certain personal-care robots, such as mobile helpers, physical assistants, and person carriers. It does not cover every service or humanoid robot.",
+  "topics": [
+   "Standards",
+   "Safety",
+   "Human-Robot Interaction"
+  ]
+ },
+ {
+  "slug": "iso-25785-1",
+  "type": "term",
+  "level": "advanced",
+  "title": "ISO 25785-1",
+  "body": "A safety standard still in draft for robots that must actively balance to stay upright, including two-legged humanoids. It fills a gap existing standards leave open.",
+  "topics": [
+   "Standards",
+   "Safety",
+   "Robot Types"
+  ]
+ },
+ {
+  "slug": "iso-ts-15066",
+  "type": "term",
+  "level": "advanced",
+  "title": "ISO/TS 15066",
+  "body": "The technical guidance for safe cobot use. It defines four modes: safety-rated monitored stop, hand guiding, speed and separation monitoring, and power and force limiting, with force limits for contact.",
+  "topics": [
+   "Standards",
+   "Safety",
+   "Human-Robot Interaction"
+  ]
+ },
+ {
+  "slug": "kinematics",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Kinematics",
+  "body": "The study of motion in terms of positions, angles, and speeds, without the forces involved. It describes how a robot's joints move to place a hand or foot.",
+  "topics": [
+   "Control and Motion",
+   "Software and Compute",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "large-language-model",
+  "type": "term",
+  "level": "beginner",
+  "title": "Large language model",
+  "body": "An AI trained on huge amounts of text to predict likely words, which lets it answer questions and write. It handles language, not physical action.",
+  "topics": [
+   "AI Models",
+   "Machine Learning",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "latency",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Latency",
+  "body": "The delay between an input and a response. In robots, high latency is dangerous because a slow reaction can mean a collision.",
+  "topics": [
+   "Software and Compute",
+   "Control and Motion",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "lidar",
+  "type": "term",
+  "level": "beginner",
+  "title": "LiDAR",
+  "body": "A sensor that fires laser pulses and times their return to build a precise 3D map of surroundings. It works in the dark but struggles in heavy rain or fog.",
+  "topics": [
+   "Perception and Sensing",
+   "Robotics Hardware",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "localization",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Localization",
+  "body": "A robot working out where it is within a space or map. Getting it wrong means a robot that gets lost or bumps into things.",
+  "topics": [
+   "Perception and Sensing",
+   "Control and Motion",
+   "Software and Compute"
+  ]
+ },
+ {
+  "slug": "machine-learning",
+  "type": "term",
+  "level": "beginner",
+  "title": "Machine learning",
+  "body": "The branch of AI where systems learn patterns from data instead of following hand-written rules. It is the foundation of nearly all modern AI.",
+  "topics": [
+   "Machine Learning",
+   "AI Models",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "motion-planning",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Motion planning",
+  "body": "How a robot works out a full sequence of movements to get from where it is to where it needs to be without hitting anything.",
+  "topics": [
+   "Control and Motion",
+   "Software and Compute",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "moravecs-paradox",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Moravec's paradox",
+  "body": "The observation that tasks easy for humans, like walking and grasping, are hard for robots, while hard tasks like complex math are easy for machines.",
+  "topics": [
+   "Robot Learning",
+   "Basics",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "multimodal-model",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Multimodal model",
+  "body": "An AI that handles more than one kind of input or output, such as text, images, and actions together. Robots need this to combine seeing, understanding, and moving.",
+  "topics": [
+   "AI Models",
+   "Machine Learning",
+   "Perception and Sensing"
+  ]
+ },
+ {
+  "slug": "neural-network",
+  "type": "term",
+  "level": "beginner",
+  "title": "Neural network",
+  "body": "A computing structure loosely inspired by the brain, made of layers of simple units that adjust as they learn from data. The core of modern AI.",
+  "topics": [
+   "Machine Learning",
+   "AI Models",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "nist-ai-risk-management-framework",
+  "type": "term",
+  "level": "advanced",
+  "title": "NIST AI Risk Management Framework",
+  "body": "A voluntary US government framework for identifying and managing AI risks, built around four functions: Govern, Map, Measure, and Manage. Widely used even though it is not law.",
+  "topics": [
+   "Policy and Regulation",
+   "Ethics",
+   "Standards"
+  ]
+ },
+ {
+  "slug": "onboard-compute",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Onboard compute",
+  "body": "The computing power carried on the robot itself, used to process sensors and make decisions locally. Limited by size, weight, heat, and battery.",
+  "topics": [
+   "Software and Compute",
+   "Robotics Hardware",
+   "Data and Privacy"
+  ]
+ },
+ {
+  "slug": "open-source",
+  "type": "term",
+  "level": "beginner",
+  "title": "Open source",
+  "body": "Software or models whose inner workings are shared publicly so anyone can inspect and build on them. It speeds up robotics and helps with transparency.",
+  "topics": [
+   "Software and Compute",
+   "AI Models",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "over-the-air-update",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Over-the-air update",
+  "body": "New software sent to a robot remotely, the way phones update. It fixes bugs and adds features, but also means a robot's behavior can change after purchase.",
+  "topics": [
+   "Software and Compute",
+   "Safety",
+   "Data and Privacy"
+  ]
+ },
+ {
+  "slug": "parameters",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Parameters",
+  "body": "The internal numbers a model adjusts during training, a rough measure of its size. Big language models have billions, while efficient robot models like ACT have far fewer.",
+  "topics": [
+   "Machine Learning",
+   "AI Models",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "path-planning",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Path planning",
+  "body": "Working out a route from one place to another that avoids obstacles, usually for a mobile robot. It is what keeps a warehouse robot away from shelves.",
+  "topics": [
+   "Control and Motion",
+   "Software and Compute",
+   "Perception and Sensing"
+  ]
+ },
+ {
+  "slug": "perception",
+  "type": "term",
+  "level": "beginner",
+  "title": "Perception",
+  "body": "How a robot turns raw sensor data into a useful understanding of its surroundings, like recognizing people, objects, and free space. One of the hardest parts of robotics.",
+  "topics": [
+   "Perception and Sensing",
+   "Software and Compute",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "permanent-magnet",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Permanent magnet",
+  "body": "A magnet that keeps its strength without power, making electric motors compact and efficient. The best ones use rare earth elements like neodymium and dysprosium.",
+  "topics": [
+   "Materials and Supply Chain",
+   "Robotics Hardware",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "physical-ai",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Physical AI",
+  "body": "A term for AI that acts in the real world through robots and machines, rather than staying in software. It overlaps heavily with embodied AI.",
+  "topics": [
+   "AI Models",
+   "Robot Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "pid-control",
+  "type": "term",
+  "level": "advanced",
+  "title": "PID control",
+  "body": "A simple, widely used way to keep a motor or joint on target by constantly correcting error based on the present, the past, and the predicted future.",
+  "topics": [
+   "Control and Motion",
+   "Software and Compute",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "policy-in-reinforcement-learning",
+  "type": "term",
+  "level": "advanced",
+  "title": "Policy (in reinforcement learning)",
+  "body": "The strategy that maps what a robot senses to what it should do. Training aims to find a good policy, which today is usually a neural network.",
+  "topics": [
+   "Robot Learning",
+   "Machine Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "power-and-force-limiting",
+  "type": "term",
+  "level": "advanced",
+  "title": "Power and force limiting",
+  "body": "A cobot safety mode where the robot is designed so any contact with a person stays below injury limits, stopping if it meets too much resistance.",
+  "topics": [
+   "Safety",
+   "Standards",
+   "Human-Robot Interaction"
+  ]
+ },
+ {
+  "slug": "privacy-by-design",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Privacy by design",
+  "body": "Building privacy protection into a system from the start: collecting the least data needed, securing it, and being clear about its use.",
+  "topics": [
+   "Data and Privacy",
+   "Ethics",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "product-liability",
+  "type": "term",
+  "level": "advanced",
+  "title": "Product liability",
+  "body": "The law that holds makers and sellers responsible for harm caused by defective products. It is a main route to accountability when a robot injures someone.",
+  "topics": [
+   "Policy and Regulation",
+   "Ethics",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "prompt",
+  "type": "term",
+  "level": "beginner",
+  "title": "Prompt",
+  "body": "The instruction or question you give an AI to get a response. For a robot, it might be a spoken command that a model turns into actions.",
+  "topics": [
+   "AI Models",
+   "Human-Robot Interaction",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "quadruped-robot",
+  "type": "term",
+  "level": "beginner",
+  "title": "Quadruped robot",
+  "body": "A robot that walks on four legs, like a dog, which gives it stability on rough ground. Used for inspection, security, and exploring hazardous sites.",
+  "topics": [
+   "Robot Types",
+   "Control and Motion",
+   "Robotics Hardware"
+  ]
+ },
+ {
+  "slug": "rare-earth-elements",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Rare earth elements",
+  "body": "A group of 17 metals vital for the strong magnets in robot and electric vehicle motors. China dominates their mining and refining, and its recent export controls have strained supply.",
+  "topics": [
+   "Materials and Supply Chain",
+   "Policy and Regulation",
+   "Robotics Hardware"
+  ]
+ },
+ {
+  "slug": "real-time-computing",
+  "type": "term",
+  "level": "advanced",
+  "title": "Real-time computing",
+  "body": "Computing that guarantees a response within a strict time limit, so a robot's control loop never lags dangerously. Missing a deadline counts as a failure.",
+  "topics": [
+   "Software and Compute",
+   "Control and Motion",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "red-teaming",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Red teaming",
+  "body": "Deliberately trying to make an AI or robot fail or misbehave, so weaknesses are found before real users hit them. Borrowed from security testing.",
+  "topics": [
+   "Safety",
+   "AI Models",
+   "Ethics"
+  ]
+ },
+ {
+  "slug": "reinforcement-learning",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Reinforcement learning",
+  "body": "Teaching a system by trial and error, rewarding good outcomes until it finds a strong strategy. Robots often do this in simulation, where millions of attempts are cheap.",
+  "topics": [
+   "Robot Learning",
+   "Machine Learning",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "reward-function",
+  "type": "term",
+  "level": "advanced",
+  "title": "Reward function",
+  "body": "The rule that tells a reinforcement learning system what counts as success. A badly designed one produces clever but useless or unsafe behavior.",
+  "topics": [
+   "Robot Learning",
+   "Machine Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "risk-assessment",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Risk assessment",
+  "body": "A structured review of what could go wrong with a robot and how to prevent it, done before use. It is what makes a robot safe for a specific job.",
+  "topics": [
+   "Safety",
+   "Standards",
+   "Policy and Regulation"
+  ]
+ },
+ {
+  "slug": "rlhf-reinforcement-learning-from-human-feedback",
+  "type": "term",
+  "level": "advanced",
+  "title": "RLHF (reinforcement learning from human feedback)",
+  "body": "Improving an AI by having people rate its outputs and using those ratings to guide further training. It is a big reason chatbots feel helpful and polite.",
+  "topics": [
+   "Machine Learning",
+   "AI Models",
+   "Ethics"
+  ]
+ },
+ {
+  "slug": "robot-ethics-roboethics",
+  "type": "term",
+  "level": "beginner",
+  "title": "Robot ethics / roboethics",
+  "body": "The study of how robots should be designed and used so they respect human safety, dignity, fairness, and rights. It guides both design and policy.",
+  "topics": [
+   "Ethics",
+   "Policy and Regulation",
+   "Human-Robot Interaction"
+  ]
+ },
+ {
+  "slug": "ros-robot-operating-system",
+  "type": "term",
+  "level": "intermediate",
+  "title": "ROS (Robot Operating System)",
+  "body": "A widely used open-source toolkit for building robots, with ready-made parts for sensing, control, and communication. Despite the name, it is a framework, not a full operating system.",
+  "topics": [
+   "Software and Compute",
+   "Robot Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "safety-rated-monitored-stop",
+  "type": "term",
+  "level": "advanced",
+  "title": "Safety-rated monitored stop",
+  "body": "A cobot mode where the robot safely halts when a person enters its space and resumes when they leave, without fully powering down.",
+  "topics": [
+   "Safety",
+   "Standards",
+   "Human-Robot Interaction"
+  ]
+ },
+ {
+  "slug": "sensor",
+  "type": "term",
+  "level": "beginner",
+  "title": "Sensor",
+  "body": "A device that lets a robot detect something about the world or itself, such as light, distance, force, or motion. Sensors are the robot's senses.",
+  "topics": [
+   "Perception and Sensing",
+   "Robotics Hardware",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "servo-motor",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Servo motor",
+  "body": "A motor paired with a sensor and controller so it can move to and hold a precise position. Common in robot joints and steering.",
+  "topics": [
+   "Robotics Hardware",
+   "Control and Motion",
+   "Basics"
+  ]
+ },
+ {
+  "slug": "sim-to-real-gap",
+  "type": "term",
+  "level": "advanced",
+  "title": "Sim-to-real gap",
+  "body": "The difference between how a robot behaves in simulation and in reality. Real sensors are noisier and real physics messier, so skills learned virtually can fail in the real world.",
+  "topics": [
+   "Robot Learning",
+   "Software and Compute",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "simulation",
+  "type": "term",
+  "level": "beginner",
+  "title": "Simulation",
+  "body": "A virtual environment where robots are tested and trained safely and cheaply before acting in the real world. It allows huge numbers of trials without risk.",
+  "topics": [
+   "Robot Learning",
+   "Software and Compute",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "slam-simultaneous-localization-and-mapping",
+  "type": "term",
+  "level": "advanced",
+  "title": "SLAM (simultaneous localization and mapping)",
+  "body": "How a robot builds a map of an unknown space while also tracking where it is within that map. Core to vacuum robots, drones, and self-driving cars.",
+  "topics": [
+   "Perception and Sensing",
+   "Control and Motion",
+   "Software and Compute"
+  ]
+ },
+ {
+  "slug": "social-robot",
+  "type": "term",
+  "level": "beginner",
+  "title": "Social robot",
+  "body": "A robot designed mainly to interact with people through conversation, expression, and gestures, like reception or teaching robots. It raises questions about honesty and attachment.",
+  "topics": [
+   "Robot Types",
+   "Human-Robot Interaction",
+   "Ethics"
+  ]
+ },
+ {
+  "slug": "soft-robotics",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Soft robotics",
+  "body": "Building robots from flexible materials like silicone instead of rigid metal, so they bend and squeeze. Safer around people and better with delicate objects.",
+  "topics": [
+   "Robotics Hardware",
+   "Materials and Supply Chain",
+   "Safety"
+  ]
+ },
+ {
+  "slug": "speed-and-separation-monitoring",
+  "type": "term",
+  "level": "advanced",
+  "title": "Speed and separation monitoring",
+  "body": "A cobot mode where the robot tracks how close people are and slows or stops as they approach, keeping a safe gap while it works.",
+  "topics": [
+   "Safety",
+   "Standards",
+   "Perception and Sensing"
+  ]
+ },
+ {
+  "slug": "supply-chain",
+  "type": "term",
+  "level": "beginner",
+  "title": "Supply chain",
+  "body": "The full path of materials and parts needed to build a product, from raw ore to finished robot. Disruptions, like rare earth export controls, can stall production.",
+  "topics": [
+   "Materials and Supply Chain",
+   "Policy and Regulation",
+   "Society and Work"
+  ]
+ },
+ {
+  "slug": "swarm-robotics",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Swarm robotics",
+  "body": "Many simple robots working together toward a goal, inspired by ants and bees. The group is robust because losing one robot does not stop the job.",
+  "topics": [
+   "Robot Types",
+   "Control and Motion",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "tactile-sensor",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Tactile sensor",
+  "body": "A sensor that gives a robot a sense of touch, detecting contact, pressure, or texture on fingertips or grippers. It helps grasp delicate objects gently.",
+  "topics": [
+   "Perception and Sensing",
+   "Robotics Hardware",
+   "Control and Motion"
+  ]
+ },
+ {
+  "slug": "teleoperation",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Teleoperation",
+  "body": "A person controlling a robot remotely in real time. Used for tasks too hard for autonomy or too dangerous for people, and for collecting training demonstrations.",
+  "topics": [
+   "Control and Motion",
+   "Robot Learning",
+   "Human-Robot Interaction"
+  ]
+ },
+ {
+  "slug": "tendon-driven",
+  "type": "term",
+  "level": "advanced",
+  "title": "Tendon-driven",
+  "body": "A design that moves joints with cables that pull like tendons, so heavy motors can sit farther away. Common in robot hands, at the cost of complexity.",
+  "topics": [
+   "Robotics Hardware",
+   "Control and Motion",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "tokens",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Tokens",
+  "body": "The small chunks of text, often word pieces, that a language model reads and generates. Models are often priced by tokens, and their memory is measured in them.",
+  "topics": [
+   "AI Models",
+   "Machine Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "training-vs-inference",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Training vs inference",
+  "body": "Training is when a model learns from data, which is slow and expensive. Inference is when the finished model is used to answer or act, which must be fast.",
+  "topics": [
+   "Machine Learning",
+   "Software and Compute",
+   "AI Models"
+  ]
+ },
+ {
+  "slug": "transformer",
+  "type": "term",
+  "level": "advanced",
+  "title": "Transformer",
+  "body": "The neural network design behind most modern AI, including chatbots and many robot models. It handles sequences by paying attention to the most relevant parts of the input.",
+  "topics": [
+   "AI Models",
+   "Machine Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "trust-calibration",
+  "type": "term",
+  "level": "intermediate",
+  "title": "Trust calibration",
+  "body": "Helping people trust a robot the right amount, matching how reliable it really is. Too little wastes a good tool, and too much leads to accidents.",
+  "topics": [
+   "Human-Robot Interaction",
+   "Safety",
+   "Ethics"
+  ]
+ },
+ {
+  "slug": "vla-vision-language-action-model",
+  "type": "term",
+  "level": "advanced",
+  "title": "VLA (Vision-Language-Action model)",
+  "body": "A robot AI that takes camera images and a language instruction and directly outputs the robot's actions. Examples include RT-2, pi0, Gemini Robotics, NVIDIA GR00T, and Figure's Helix.",
+  "topics": [
+   "AI Models",
+   "Robot Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "wam-world-action-model",
+  "type": "term",
+  "level": "advanced",
+  "title": "WAM (World Action Model)",
+  "body": "A robot AI that predicts how the world will change and the actions to cause it. A VLA outputs actions without forecasting, and a world model forecasts without acting. Still research stage.",
+  "topics": [
+   "AI Models",
+   "Robot Learning",
+   "Advanced"
+  ]
+ },
+ {
+  "slug": "world-model",
+  "type": "term",
+  "level": "advanced",
+  "title": "World model",
+  "body": "An AI that learns how a scene changes over time, acting like an internal simulator of reality. Examples include NVIDIA Cosmos and Google's Genie 3. Robots use it to plan before acting.",
+  "topics": [
+   "AI Models",
+   "Robot Learning",
+   "Advanced"
+  ]
+ }
+]
