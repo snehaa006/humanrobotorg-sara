@@ -11,14 +11,10 @@ const FACING = phiFor(-34) // the North Atlantic: Boston on the left, London and
 const SPIN = 0.000032 // radians per millisecond, about one turn every three minutes
 type RGB = [number, number, number]
 
-const BRIGHTNESS = 1.3
-// Deep oceans with mint land. Lit a touch below full dark, so the oceans
-// still shade like a sphere: lightest where the globe faces you.
-const SURFACE: RGB = [0.42, 0.98, 0.86]
-const DARK = 0.96
+// The same dark globe as the Research page: near-black oceans and teal land
+// that fades toward the rim.
+const BRIGHTNESS = 3
 const MARKERS = 0.5
-// The dots glow a little, as if lit from within.
-const GLOW = "saturate(1.3) drop-shadow(0 0 4px rgb(110 235 205 / 0.45))"
 
 const ROUTE: RGB = [0.62, 0.45, 0.4] // the corridor arcs at rest
 const PULSE: RGB = [1, 0.97, 0.93] // light travelling along them
@@ -119,10 +115,7 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
     try {
       globe = createGlobe(canvas, {
         ...globeLook,
-        baseColor: SURFACE,
-        dark: DARK,
-        diffuse: 1.5,
-        opacity: 1,
+        diffuse: 2.2,
         devicePixelRatio: dpr,
         width: w,
         height: h,
@@ -146,7 +139,6 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
     // The light and the rim, laid over the globe and sized to it.
     const sizeShade = () => root.style.setProperty("--globe-r", `${spot.radius.toFixed(1)}px`)
     sizeShade()
-    canvas.style.filter = GLOW
     surface.style.cursor = "grab"
     surface.style.touchAction = "pan-y"
 
@@ -166,7 +158,7 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
         phi: phi - spin * 2.6,
         // Grow on a log scale so the swell reads evenly from map to globe.
         scale: spot.flatScale * Math.exp(Math.log(spot.scale / spot.flatScale) * wrap),
-        mapBrightness: BRIGHTNESS + 0.8 * flare,
+        mapBrightness: BRIGHTNESS + 1.4 * flare,
         markers: corridorMarkers(MARKERS * pop),
         // An arc with nothing drawn yet still leaves a sliver, so leave them out.
         arcs: draw > 0 ? routes(draw) : [],
@@ -343,13 +335,13 @@ export function FooterPlanet({ className, replayKey }: { className?: string; rep
   return (
     <div ref={rootRef} aria-hidden="true" className={cn("pointer-events-none", className)}>
       <div ref={stageRef} className="size-full origin-bottom will-change-transform" />
-      {/* A cool light from the upper left, a warm rim at the lower right, the edge and the underside in shadow. */}
+      {/* A faint light from the upper left, with the edge and the underside falling into shadow. */}
       <div
         ref={shadeRef}
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle calc(var(--globe-r) * 1.1) at 30% 18%, rgb(110 230 205 / 0.24), transparent 70%), radial-gradient(circle calc(var(--globe-r) * 0.8) at 92% 105%, rgb(240 150 120 / 0.14), transparent 70%), radial-gradient(circle var(--globe-r) at 50% 50%, transparent 40%, rgb(3 9 9 / 0.7) 100%), linear-gradient(to bottom, transparent 62%, rgb(5 13 12 / 0.55))",
+            "radial-gradient(circle calc(var(--globe-r) * 1.1) at 30% 18%, rgb(110 230 205 / 0.04), transparent 70%), radial-gradient(circle var(--globe-r) at 50% 50%, transparent 45%, rgb(2 6 6 / 0.5) 100%), linear-gradient(to bottom, transparent 62%, rgb(2 6 6 / 0.35))",
         }}
       />
     </div>
