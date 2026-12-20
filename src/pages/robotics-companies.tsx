@@ -4,6 +4,7 @@ import { useRef } from "react"
 import { Link } from "react-router"
 import { CtaBand } from "@/components/site/cta-band"
 import { FaqList } from "@/components/site/faq"
+import { LayerFlow } from "@/components/site/layer-flow"
 import { Arrow, EASE, GridPanel, Reveal, SplitWords, Stagger, StaggerItem } from "@/components/site/motion"
 import { layers, studyFaq } from "@/data/faq"
 import { deliverables, studies } from "@/data/studies"
@@ -156,11 +157,6 @@ export default function RoboticsCompanies() {
     "For Robotics Companies",
     "Human-response studies that show how buyers, staff and end users react to your robot - the evidence you need to win pilots, pass procurement and raise your next round.",
   )
-  const layerLook = [
-    { card: "border border-rule-strong bg-white", label: "text-coral-text", text: "text-ink-2" },
-    { card: "bg-[#1d3a38] text-paper", label: "text-teal-light", text: "text-dark-text" },
-    { card: "bg-ink text-paper", label: "text-teal-light", text: "text-dark-text" },
-  ]
   const layerIds = ["buyers", "staff", "end-users"]
   const offsets = ["lg:mt-[84px]", "lg:mt-[56px]", "lg:mt-[28px]", "lg:mt-0"]
 
@@ -193,36 +189,7 @@ export default function RoboticsCompanies() {
             title="We study the people your robot has to win over."
             id="audiences-title"
           />
-          <Stagger
-            as="ol"
-            gap={0.14}
-            className="m-0 grid list-none items-stretch gap-3 p-0 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:gap-4"
-          >
-            {layers.map((layer, i) => (
-              <li key={layer.key} id={layerIds[i]} className="contents">
-                {i > 0 ? (
-                  <StaggerItem
-                    as="span"
-                    aria-hidden="true"
-                    className="flex items-center justify-center text-[22px] text-teal-text max-md:rotate-90"
-                  >
-                    <motion.span
-                      className="inline-block"
-                      animate={{ x: [0, 5, 0] }}
-                      transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.3 }}
-                    >
-                      →
-                    </motion.span>
-                  </StaggerItem>
-                ) : null}
-                <StaggerItem className={cn("card-lift flex scroll-mt-24 flex-col rounded-soft p-[26px]", layerLook[i].card)}>
-                  <p className={cn("eyebrow m-0", layerLook[i].label)}>Layer {i + 1}</p>
-                  <h3 className="mt-2.5 mb-2 text-[20px] leading-tight font-semibold">{layer.name}</h3>
-                  <p className={cn("m-0 text-[15px] leading-[1.5]", layerLook[i].text)}>{layer.long}</p>
-                </StaggerItem>
-              </li>
-            ))}
-          </Stagger>
+          <LayerFlow layers={layers} ids={layerIds} />
         </div>
       </section>
 
