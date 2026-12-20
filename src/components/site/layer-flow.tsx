@@ -137,9 +137,9 @@ const PERIOD = 6.6 // seconds for one light to cross the scene; three run at onc
 const LIGHTS = 3
 
 const LOOKS = [
-  { accent: "#ec7a5c", deep: "#a3462f", pill: "rgb(236 122 92 / 0.16)", ink: "#b2513c", tag: "L_01 // BUYERS", lane: "BUYERS" },
-  { accent: "#2aaac2", deep: "#15677a", pill: "rgb(42 170 194 / 0.15)", ink: "#1b6b7c", tag: "L_02 // STAFF", lane: "STAFF" },
-  { accent: "#2fae88", deep: "#186850", pill: "rgb(47 174 136 / 0.16)", ink: "#1d6b55", tag: "L_03 // USERS", lane: "USERS" },
+  { accent: "#e8836e", deep: "#b2513c", pill: "rgb(242 147 126 / 0.2)", ink: "#b2513c", tag: "L_01 // BUYERS", lane: "BUYERS" },
+  { accent: "#58a6a6", deep: "#2f6d68", pill: "rgb(88 166 166 / 0.16)", ink: "#337871", tag: "L_02 // STAFF", lane: "STAFF" },
+  { accent: "#3b8c84", deep: "#24504c", pill: "rgb(59 140 132 / 0.2)", ink: "#24504c", tag: "L_03 // USERS", lane: "USERS" },
 ]
 
 // Each part rises, drops or draws in to its resting state: opacity 1, y 0, a full line.
@@ -259,10 +259,10 @@ function Scene({
     >
       <defs>
         <linearGradient id={`${uid}-tube`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W} y2="0">
-          {/* Coral turns to cyan through pink and periwinkle, not through grey. */}
+          {/* Coral turns to teal through pale tints of both, not through grey. */}
           <stop offset="0.22" stopColor={LOOKS[0].accent} />
-          <stop offset="0.3" stopColor="#de7f9e" />
-          <stop offset="0.37" stopColor="#8e98da" />
+          <stop offset="0.3" stopColor="#f0b9a9" />
+          <stop offset="0.37" stopColor="#a8d0cc" />
           <stop offset="0.45" stopColor={LOOKS[1].accent} />
           <stop offset="0.82" stopColor={LOOKS[2].accent} />
         </linearGradient>
@@ -290,8 +290,8 @@ function Scene({
         </mask>
         <radialGradient id={`${uid}-spark`}>
           <stop offset="0.15" stopColor="#fff" stopOpacity="0.9" />
-          <stop offset="0.4" stopColor="#7fd8e6" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#7fd8e6" stopOpacity="0" />
+          <stop offset="0.4" stopColor="#9fd3cd" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#9fd3cd" stopOpacity="0" />
         </radialGradient>
         <radialGradient id={`${uid}-shadow`}>
           <stop offset="0" stopColor="#13201f" stopOpacity="0.16" />
