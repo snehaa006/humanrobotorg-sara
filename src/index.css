@@ -369,10 +369,10 @@
 }
 @keyframes lib-robot {
   0%, 18% { transform: rotate(0deg) translateY(0); }
-  28% { transform: rotate(1.2deg) translateY(-0.6%); }
-  34% { transform: rotate(1.5deg) translateY(-0.6%); }
-  41% { transform: rotate(-1.8deg) translateY(0.5%); }
-  50% { transform: rotate(-0.4deg) translateY(0); }
+  28% { transform: rotate(1.8deg) translateY(-8px); }
+  34% { transform: rotate(2.2deg) translateY(-8px); }
+  41% { transform: rotate(-1.4deg) translateY(8px); }
+  50% { transform: rotate(-0.3deg) translateY(0); }
   58%, 100% { transform: rotate(0deg) translateY(0); }
 }
 @keyframes lib-back {
@@ -387,16 +387,19 @@
   0%, 100% { opacity: 0.45; }
   50% { opacity: 1; }
 }
+.lib-ladder, .lib-reader, .lib-robot {
+  transform-box: view-box;
+}
 .lib-ladder {
-  transform-origin: 67.9% 92.9%;
+  transform-origin: 905px 1300px;
   animation: lib-ladder 12s cubic-bezier(0.45, 0, 0.3, 1) infinite;
 }
 .lib-reader {
-  transform-origin: 50.9% 52%;
+  transform-origin: 724px 700px;
   animation: lib-reader 12s cubic-bezier(0.45, 0, 0.3, 1) infinite;
 }
 .lib-robot {
-  transform-origin: 50% 92%;
+  transform-origin: 1010px 1300px;
   animation: lib-robot 12s cubic-bezier(0.45, 0, 0.3, 1) infinite;
 }
 .lib-back {

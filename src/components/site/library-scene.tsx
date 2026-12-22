@@ -1,23 +1,12 @@
 import { motion, useInView, useReducedMotion } from "motion/react"
 import { useRef } from "react"
-import ladder from "@/assets/images/library-ladder.webp"
-import reader from "@/assets/images/library-reader.webp"
-import robot from "@/assets/images/library-robot.webp"
 import shelves from "@/assets/images/library-shelves.webp"
+import { FigureDefs, FloorShadows, Ladder, LadderRail, Reader, Robot } from "@/components/site/library-figures"
 import { EASE } from "@/components/site/motion"
 import { useSvgPlay } from "@/components/site/use-svg-play"
 
-/** The picture is 1400 × 1400; each figure was cut from it at these bounds. */
+/** The room picture is 1400 × 1400, and everything drawn over it uses the same units. */
 const FRAME = 1400
-type Box = readonly [number, number, number, number]
-const BOX = {
-  reader: [553, 143, 806, 735],
-  ladder: [574, 725, 976, 1310],
-  robot: [610, 885, 880, 1297],
-} as const satisfies Record<string, Box>
-
-const pct = (v: number) => `${(v / FRAME) * 100}%`
-const place = ([x0, y0, x1, y1]: Box) => ({ left: pct(x0), top: pct(y0), width: pct(x1 - x0), height: pct(y1 - y0) })
 
 type Pt = readonly [number, number]
 const EASE_SPLINE = ".45 0 .25 1"
@@ -131,7 +120,7 @@ function FallingPage({ dur, delay }: { dur: number; delay: number }) {
     <g opacity={0}>
       <animateMotion
         {...loop}
-        path="M612 236 C540 330 650 420 560 540 S470 720 520 860"
+        path="M596 352 C520 440 640 540 540 660 S460 840 500 980"
         keyPoints="0;1;1"
         keyTimes="0;.62;1"
         calcMode="spline"
@@ -215,28 +204,29 @@ export function LibraryScene() {
               </linearGradient>
             </defs>
             <Light />
-            <FlyingBook from={[240, 664]} to={[1000, 745]} c1={[260, 120]} c2={[1080, 280]} dur={20} delay={0} />
-            <FlyingBook from={[243, 849]} to={[942, 870]} c1={[400, 420]} c2={[880, 500]} dur={20} delay={13} />
+            <FlyingBook from={[240, 664]} to={[1150, 870]} c1={[260, 120]} c2={[1220, 320]} dur={20} delay={0} />
+            <FlyingBook from={[243, 849]} to={[1148, 620]} c1={[400, 420]} c2={[1120, 260]} dur={20} delay={13} />
             <FlyingBook from={[1022, 627]} to={[455, 1000]} c1={[1150, 160]} c2={[300, 520]} dur={20} delay={6.5} />
           </svg>
         )}
       </div>
 
       <div className={`${layer} lib-front`}>
-        <div className={`${layer} lib-ladder`}>
-          <img src={ladder} alt="" draggable={false} className={img} style={place(BOX.ladder)} />
-          <div className={`${layer} lib-reader`}>
-            <img src={reader} alt="" draggable={false} className={img} style={place(BOX.reader)} />
-          </div>
-        </div>
-        <div className={`${layer} lib-robot`}>
-          <img src={robot} alt="" draggable={false} className={img} style={place(BOX.robot)} />
-        </div>
-        {!reduce && (
-          <svg ref={front} viewBox={`0 0 ${FRAME} ${FRAME}`} className={`${layer} h-full w-full`} aria-hidden="true">
-            <FallingPage dur={15} delay={4} />
-          </svg>
-        )}
+        <svg ref={front} viewBox={`0 0 ${FRAME} ${FRAME}`} className={`${layer} h-full w-full`} aria-hidden="true">
+          <FigureDefs />
+          <FloorShadows />
+          <g className="lib-ladder">
+            <Ladder />
+            <g className="lib-reader">
+              <Reader still={!!reduce} />
+            </g>
+            <LadderRail />
+          </g>
+          <g className="lib-robot">
+            <Robot still={!!reduce} />
+          </g>
+          {!reduce && <FallingPage dur={15} delay={4} />}
+        </svg>
       </div>
     </motion.div>
   )
