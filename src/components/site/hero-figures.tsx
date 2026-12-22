@@ -29,10 +29,10 @@ export function FigureDefs() {
     <svg width="0" height="0" className="absolute" aria-hidden="true">
       <defs>
         {/* The man */}
-        <linearGradient id="hh-jacket" {...user} x1="560" y1="820" x2="1200" y2="1500">
-          <stop offset="0" stopColor="#f7b9a7" />
-          <stop offset=".5" stopColor="#f1957d" />
-          <stop offset="1" stopColor="#e87d65" />
+        <linearGradient id="hh-jacket" {...user} x1="1060" y1="820" x2="720" y2="1560">
+          <stop offset="0" stopColor="#f5ab96" />
+          <stop offset=".5" stopColor="#ef8f77" />
+          <stop offset="1" stopColor="#e3775f" />
         </linearGradient>
         <linearGradient id="hh-sleeve" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f6b09c" />
@@ -105,6 +105,11 @@ const FACE =
 const HAIR =
   "M834 616 C814 572 806 530 808 470 C812 372 878 298 966 280 C1010 270 1060 268 1090 288 C1110 300 1108 324 1092 334 C1084 352 1074 370 1062 378 C1036 380 1010 388 996 404 C984 420 978 450 976 490 C975 512 972 528 968 542 L958 542 C956 504 946 480 926 478 C906 476 896 488 892 506 C886 548 866 590 834 616 Z"
 
+const JACKET =
+  "M870 798 C820 804 772 822 744 854 C718 884 708 934 708 1004 C708 1124 718 1244 730 1344 C740 1424 738 1524 732 1624 L728 1786 L1100 1786 C1100 1500 1102 1220 1104 1050 C1106 966 1092 884 1052 838 C1030 812 990 796 940 792 Z"
+const UPPER_ARM =
+  "M812 934 C816 866 866 828 930 828 C994 830 1036 870 1048 934 C1064 1016 1098 1150 1122 1268 C1136 1338 1110 1402 1060 1406 C1014 1410 986 1388 970 1350 C930 1240 860 1082 812 934 Z"
+
 export function ManBody() {
   return (
     <Part box={PART.manBody}>
@@ -119,8 +124,10 @@ export function ManBody() {
         <path d="M926 502 C910 510 908 542 922 558" stroke="#e3866f" strokeWidth="6" fill="none" strokeLinecap="round" />
         {/* Brow, eye, lips. */}
         <path d="M1028 446 C1044 438 1060 438 1070 444" stroke={LINE} strokeWidth="9" fill="none" strokeLinecap="round" />
-        <path d="M1038 472 C1048 464 1060 464 1068 470 C1060 478 1048 480 1038 476 Z" fill="#9c4433" />
-        <path d="M1036 470 C1046 460 1060 458 1070 466" stroke={LINE} strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M1034 472 C1044 460 1062 458 1072 468 C1064 480 1046 482 1034 476 Z" fill="#fff7f3" />
+        <circle cx="1061" cy="470" r="8" fill="#6e3126" />
+        <circle cx="1063" cy="467" r="2.5" fill="#fff" />
+        <path d="M1032 471 C1044 457 1062 455 1074 466" stroke="#a84a37" strokeWidth="5" fill="none" strokeLinecap="round" />
         <path d="M1074 594 C1080 596 1084 596 1088 594" stroke="#d9735c" strokeWidth="4" fill="none" strokeLinecap="round" />
         <path d="M1090 556 C1084 548 1080 538 1084 528" stroke="#e48a73" strokeWidth="4" fill="none" strokeLinecap="round" opacity=".8" />
         {/* Hair: a short quiff with a faded back. */}
@@ -128,30 +135,20 @@ export function ManBody() {
         <path d="M900 316 C944 292 1004 284 1056 294 M856 380 C900 346 960 330 1020 334 M830 452 C862 416 912 396 964 394" stroke="#f3a28b" strokeWidth="7" fill="none" strokeLinecap="round" opacity=".7" />
         <path d="M1086 300 C1066 290 1036 288 1004 296" stroke="#fbc6b6" strokeWidth="8" fill="none" strokeLinecap="round" opacity=".85" />
 
-        {/* Tee at the open front of the jacket. */}
-        <path d="M996 796 C1040 818 1078 868 1094 940 C1110 1020 1114 1200 1112 1400 L1110 1786 L1020 1786 L1010 820 Z" fill="url(#hh-tee)" />
-        <path d="M1000 800 C1030 830 1046 860 1052 900" stroke="#f6c2b3" strokeWidth="8" fill="none" strokeLinecap="round" />
-
-        {/* The jacket, open over the tee, with a ribbed collar. */}
-        <path
-          d="M876 794 C810 800 754 818 730 856 C712 886 706 936 705 1010 C702 1160 704 1450 710 1786 L1052 1786 C1056 1560 1060 1300 1056 1080 C1054 980 1046 900 1030 850 C1016 816 990 796 950 792 Z"
-          fill="url(#hh-jacket)"
-        />
-        <path d="M1030 850 C1044 900 1054 990 1056 1080 C1060 1300 1056 1560 1052 1786 L1030 1786 C1032 1560 1036 1300 1032 1090 C1030 1000 1022 920 1006 860 Z" fill="#ec8770" opacity=".5" />
-        <path d="M860 806 C888 776 950 770 1004 790 L1028 830 C980 812 920 810 878 830 Z" fill="#e9806a" />
+        {/* Jacket: shoulders sloping down from the neck, a back with its natural gentle curve, the front draped over the chest. */}
+        <path d={JACKET} fill="url(#hh-jacket)" />
+        {/* The tee down the open front, and a ribbed collar. */}
+        <path d="M996 798 C1040 810 1078 850 1098 920 C1108 980 1106 1100 1104 1250 L1100 1786 L1064 1786 C1066 1500 1066 1200 1060 1000 C1056 920 1040 860 1004 820 Z" fill="url(#hh-tee)" />
+        <path d="M1004 820 C1040 860 1056 920 1060 1000 C1066 1200 1066 1500 1064 1786" stroke="#e3775f" strokeWidth="6" fill="none" opacity=".7" />
+        <path d="M862 806 C890 780 960 774 1012 792 L1036 826 C990 806 920 806 878 826 Z" fill="#e9806a" />
         <path d="M884 812 C930 800 974 802 1012 816" stroke="#f6b19d" strokeWidth="5" fill="none" strokeLinecap="round" />
-        <path d="M734 890 C724 970 720 1160 724 1460" stroke="#fbcfc2" strokeWidth="10" fill="none" strokeLinecap="round" opacity=".55" />
-
-        {/* Shadow the near arm casts on the jacket. */}
-        <path d="M790 962 C850 1082 922 1232 968 1350 L944 1396 C892 1270 824 1118 766 1006 Z" fill="#e47c64" opacity=".35" />
-        {/* The near upper arm, down to the elbow. */}
-        <path
-          d="M790 962 C798 892 858 856 930 858 C1002 862 1044 912 1054 984 C1072 1084 1110 1200 1128 1300 C1138 1354 1108 1404 1060 1406 C1012 1408 984 1384 968 1350 C922 1232 850 1082 790 962 Z"
-          fill="url(#hh-sleeve)"
-        />
-        <path d="M836 900 C890 868 960 870 1004 904" stroke="#fde3da" strokeWidth="10" fill="none" strokeLinecap="round" opacity=".85" />
-        <path d="M1040 990 C1060 1090 1094 1200 1112 1290" stroke="#fbd2c5" strokeWidth="7" fill="none" strokeLinecap="round" opacity=".7" />
-        <path d="M836 1030 C880 1120 920 1210 954 1300" stroke="#e7826b" strokeWidth="6" fill="none" strokeLinecap="round" opacity=".5" />
+        {/* A soft shadow where the arm meets the body. */}
+        <path d="M812 934 C862 1082 928 1240 970 1350 L946 1396 C896 1276 834 1116 788 984 Z" fill="#e27a62" opacity=".25" />
+        {/* The near upper arm, from a rounded shoulder down to the elbow. */}
+        <path d={UPPER_ARM} fill="url(#hh-sleeve)" />
+        <path d="M812 934 C860 1082 930 1240 970 1350 M1048 934 C1064 1016 1098 1150 1122 1268" stroke="#df735b" strokeWidth="5" fill="none" strokeLinecap="round" opacity=".55" />
+        <path d="M858 856 C904 834 972 836 1016 876" stroke="#fde3da" strokeWidth="10" fill="none" strokeLinecap="round" opacity=".8" />
+        <path d="M1012 1296 C1046 1306 1080 1306 1106 1294" stroke="#e57b63" strokeWidth="5" fill="none" strokeLinecap="round" opacity=".45" />
       </g>
     </Part>
   )
@@ -193,9 +190,9 @@ export function ManHand() {
 /* ---------- The robot ---------- */
 
 const HELMET =
-  "M2330 250 C2440 250 2510 330 2512 430 C2514 520 2480 590 2420 628 C2396 690 2350 736 2280 742 L2200 742 C2158 740 2136 714 2138 676 C2142 600 2132 520 2142 440 C2154 336 2224 250 2330 250 Z"
+  "M2340 252 C2462 252 2550 336 2552 452 C2554 540 2518 606 2458 640 C2432 700 2378 740 2302 744 L2190 744 C2134 742 2104 712 2106 668 C2110 590 2098 510 2108 432 C2124 326 2216 252 2340 252 Z"
 const VISOR =
-  "M2152 432 C2166 348 2218 306 2290 304 C2272 380 2264 470 2272 550 C2280 620 2300 684 2292 724 L2212 732 C2174 730 2152 706 2154 668 C2158 596 2146 506 2152 432 Z"
+  "M2120 430 C2136 342 2206 298 2300 296 C2328 372 2340 460 2338 548 C2336 626 2324 690 2308 732 L2192 736 C2146 734 2122 706 2124 664 C2128 590 2114 506 2120 430 Z"
 const TORSO =
   "M2186 842 C2126 870 2104 940 2102 1024 C2100 1120 2118 1226 2148 1330 C2162 1402 2154 1480 2146 1560 L2138 1786 L2590 1786 C2586 1650 2578 1520 2566 1420 C2586 1300 2624 1180 2632 1060 C2640 960 2610 880 2540 846 C2440 806 2296 806 2186 842 Z"
 
@@ -246,17 +243,17 @@ export function RobotBody() {
         {/* Head: a glossy helmet, a dark glass face with a lit eye band, an ear disc. */}
         <path d={HELMET} fill="url(#hh-shell)" />
         <path d={VISOR} fill="url(#hh-visor)" />
-        <path d="M2290 304 C2272 380 2264 470 2272 550 C2280 620 2300 684 2292 724" stroke="#d7efeb" strokeWidth="6" fill="none" opacity=".85" />
-        <path d="M2172 392 C2190 352 2222 328 2262 318" stroke="#fff" strokeWidth="9" fill="none" strokeLinecap="round" opacity=".35" />
-        <ellipse cx="2206" cy="476" rx="80" ry="34" fill="url(#hh-bloom)" />
-        <path d="M2170 482 L2246 472" stroke={EYE} strokeWidth="26" strokeLinecap="round" filter="url(#hh-soft)" opacity=".9" />
-        <path d="M2170 482 L2246 472" stroke={EYE} strokeWidth="14" strokeLinecap="round" />
-        <path d="M2240 286 C2290 262 2360 262 2420 292" stroke="#fff" strokeWidth="12" fill="none" strokeLinecap="round" opacity=".75" />
-        <path d="M2318 262 C2340 340 2348 440 2340 540" stroke={SEAM} strokeWidth="4" fill="none" opacity=".4" />
-        <circle cx="2412" cy="470" r="92" fill="url(#hh-plate)" />
-        <circle cx="2412" cy="470" r="64" fill="url(#hh-joint)" />
-        <circle cx="2412" cy="470" r="42" fill="none" stroke={EYE} strokeWidth="6" opacity=".85" />
-        <circle cx="2412" cy="470" r="18" fill="#1d4541" />
+        <path d="M2300 296 C2328 372 2340 460 2338 548 C2336 626 2324 690 2308 732" stroke="#d7efeb" strokeWidth="6" fill="none" opacity=".85" />
+        <path d="M2146 392 C2168 346 2208 318 2262 306" stroke="#fff" strokeWidth="9" fill="none" strokeLinecap="round" opacity=".35" />
+        <ellipse cx="2222" cy="476" rx="118" ry="38" fill="url(#hh-bloom)" />
+        <path d="M2150 484 L2296 472" stroke={EYE} strokeWidth="26" strokeLinecap="round" filter="url(#hh-soft)" opacity=".9" />
+        <path d="M2150 484 L2296 472" stroke={EYE} strokeWidth="14" strokeLinecap="round" />
+        <path d="M2250 286 C2312 262 2402 264 2470 300" stroke="#fff" strokeWidth="12" fill="none" strokeLinecap="round" opacity=".75" />
+        <path d="M2356 262 C2384 340 2392 440 2384 540" stroke={SEAM} strokeWidth="4" fill="none" opacity=".4" />
+        <circle cx="2462" cy="474" r="92" fill="url(#hh-plate)" />
+        <circle cx="2462" cy="474" r="64" fill="url(#hh-joint)" />
+        <circle cx="2462" cy="474" r="42" fill="none" stroke={EYE} strokeWidth="6" opacity=".85" />
+        <circle cx="2462" cy="474" r="18" fill="#1d4541" />
       </g>
     </Part>
   )

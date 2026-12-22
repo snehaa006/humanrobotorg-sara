@@ -197,7 +197,7 @@ export function HeroHandshake() {
         <div className="absolute inset-x-0 bottom-0 h-[24%] bg-[linear-gradient(to_bottom,rgb(255_255_255/0),#fff_85%)]" />
       </motion.div>
       {/* A soft light behind the headline, so it reads over the figures. */}
-      <div className="absolute top-[52%] left-1/2 h-[min(520px,70%)] w-[min(900px,100%)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(247_247_247/.85),rgb(247_247_247/.55)_55%,transparent)] max-md:opacity-50" />
+      <div className="absolute top-[52%] left-1/2 h-[min(440px,60%)] w-[min(700px,100%)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(247_247_247/.85),rgb(247_247_247/.55)_55%,transparent)] max-md:opacity-50" />
     </div>
   )
 }
