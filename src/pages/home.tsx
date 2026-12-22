@@ -15,7 +15,6 @@ import { team } from "@/data/team"
 import { features, videoThumb } from "@/data/work"
 import { usePageMeta } from "@/lib/seo"
 import { cn } from "@/lib/utils"
-import handshake from "@/assets/images/handshake.webp"
 import hrlIcon from "@/assets/images/hrl-icon.png"
 
 const stats = [
@@ -36,7 +35,7 @@ function Hero() {
       aria-labelledby="hero-title"
       className="relative flex min-h-[calc(100svh-var(--header-h))] flex-col overflow-hidden bg-[linear-gradient(180deg,#F2F2F2_0%,#fff_100%)]"
     >
-      <HeroHandshake src={handshake} />
+      <HeroHandshake />
       <div className="container-ihr relative flex flex-1 flex-col items-center justify-center gap-5 py-16 text-center md:py-20">
         <motion.img
           src={hrlIcon}
