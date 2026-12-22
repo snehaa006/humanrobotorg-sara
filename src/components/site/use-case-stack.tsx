@@ -74,7 +74,7 @@ function Card({ item, index, total, progress }: { item: UseCase; index: number; 
             </span>
           </div>
         </div>
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[12px] bg-[#eef5f4] md:aspect-auto md:min-h-0">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[12px] bg-[#0f1d1c] md:aspect-auto md:min-h-0">
           <RobotScene index={index} className="absolute inset-0 h-full w-full" />
         </div>
         {!reduce && (
