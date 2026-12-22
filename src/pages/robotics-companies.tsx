@@ -1,4 +1,3 @@
-import { FileText, ListChecks, Share, Users } from "lucide-react"
 import { motion, useScroll, useTransform } from "motion/react"
 import { useRef } from "react"
 import { Link } from "react-router"
@@ -6,6 +5,8 @@ import { CtaBand } from "@/components/site/cta-band"
 import { FaqList } from "@/components/site/faq"
 import { LayerFlow } from "@/components/site/layer-flow"
 import { Arrow, EASE, GridPanel, Reveal, ScrollWords, SplitWords, Stagger, StaggerItem } from "@/components/site/motion"
+import { StepList } from "@/components/site/step-list"
+import { StudyGrid } from "@/components/site/study-grid"
 import { UseCaseStack } from "@/components/site/use-case-stack"
 import { layers, studyFaq } from "@/data/faq"
 import { deliverables, studies } from "@/data/studies"
@@ -32,7 +33,7 @@ const useCases = [
   { title: "Hospitality & service robots", text: "Robots that greet, serve and look after guests." },
 ]
 
-const deliverableIcons = [FileText, ListChecks, Share, Users]
+const deliverableTitles = ["Written report", "Clear priorities", "Shareable evidence", "Working session"]
 
 const fadeUp = (delay: number) => ({
   initial: { opacity: 0, y: 16 },
@@ -162,7 +163,6 @@ export default function RoboticsCompanies() {
     "Human-response studies that show how buyers, staff and end users react to your robot - the evidence you need to win pilots, pass procurement and raise your next round.",
   )
   const layerIds = ["buyers", "staff", "end-users"]
-  const offsets = ["lg:mt-[84px]", "lg:mt-[56px]", "lg:mt-[28px]", "lg:mt-0"]
 
   return (
     <>
@@ -197,34 +197,9 @@ export default function RoboticsCompanies() {
         </div>
       </section>
 
-      <section aria-labelledby="steps-title" id="how-it-works" className="scroll-mt-20 border-t border-rule bg-white">
-        <div className="container-ihr py-12 md:py-[72px]">
-          <Head eyebrow="How it works" title="Start small. Go deeper when the findings say so." id="steps-title" />
-          <Stagger as="ol" gap={0.12} className="m-0 grid list-none items-stretch gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
-            {studies.map((s, i) => (
-              <StaggerItem as="li" key={s.slug} className={offsets[i]}>
-                <Link
-                  to={`/studies/${s.slug}`}
-                  className={cn(
-                    "card-lift group flex h-full flex-col rounded-soft border-t-[3px] bg-paper p-[26px]",
-                    i === 0 ? "border-coral" : "border-teal",
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <p className={cn("eyebrow m-0", i === 0 ? "text-coral-text" : "text-teal-text")}>
-                      {String(s.step).padStart(2, "0")}
-                    </p>
-                    {s.price ? <span className="eyebrow rounded-full bg-coral px-2.5 py-[5px] text-ink">{s.price}</span> : null}
-                  </div>
-                  <h3 className="mt-2.5 mb-1.5 text-[18px] leading-tight font-semibold">{s.name}</h3>
-                  <p className="m-0 text-[14px] leading-[1.5] text-ink-2">{s.summary}</p>
-                  <p className="mt-auto mb-0 pt-4 text-[13px] text-teal-text">
-                    Learn more <Arrow />
-                  </p>
-                </Link>
-              </StaggerItem>
-            ))}
-          </Stagger>
+      <section aria-labelledby="steps-title" id="how-it-works" className="scroll-mt-20 overflow-hidden border-t border-rule bg-paper">
+        <div className="container-ihr py-12 md:py-[88px]">
+          <StudyGrid studies={studies} eyebrow="How it works" title="Start small. Go deeper when the findings say so." id="steps-title" />
         </div>
       </section>
 
@@ -237,23 +212,9 @@ export default function RoboticsCompanies() {
                 Evidence you can act on — and share.
               </h2>
             </Reveal>
-            <Stagger as="ul" className="m-0 grid list-none gap-3 p-0">
-              {deliverables.map((d, i) => {
-                const Icon = deliverableIcons[i % deliverableIcons.length]
-                return (
-                  <StaggerItem
-                    as="li"
-                    key={d}
-                    className="group flex items-center gap-4 rounded-soft border border-rule-strong bg-white px-5 py-4 transition-[border-color,transform] duration-300 hover:translate-x-1 hover:border-teal/40"
-                  >
-                    <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[rgba(88,166,166,.14)] text-teal-text transition-colors duration-300 group-hover:bg-teal group-hover:text-white">
-                      <Icon className="size-[18px]" />
-                    </span>
-                    <span className="text-[16px] leading-[1.35] font-semibold">{d}</span>
-                  </StaggerItem>
-                )
-              })}
-            </Stagger>
+            <Reveal delay={0.08}>
+              <StepList steps={deliverables.map((text, i) => ({ title: deliverableTitles[i], text }))} />
+            </Reveal>
           </div>
           <ReportSample />
         </div>
