@@ -312,6 +312,11 @@ function Scene({
           <stop offset="0" stopColor={G.d900} stopOpacity="0.18" />
           <stop offset="1" stopColor={G.d900} stopOpacity="0" />
         </radialGradient>
+        <radialGradient id={`${uid}-core`}>
+          <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
+          <stop offset="0.6" stopColor={G.d100} stopOpacity="0.55" />
+          <stop offset="1" stopColor={G.d100} stopOpacity="0" />
+        </radialGradient>
         <filter id={`${uid}-soft`} x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="3" />
         </filter>
@@ -413,8 +418,11 @@ function Scene({
 const CREW: [Task, Task][] = [
   ["tablet", "carry"],
   ["type", "wrench"],
-  ["heart", "scan"],
+  ["heart", "water"],
 ]
+
+/** The robot flying beside each box and working on it: sealing it, welding it, scanning it. */
+const FLYER: Task[] = ["stamp", "weld", "laser"]
 
 /** One layer's stepped platform, the solid box floating over it, and its robots. */
 function Node({
@@ -454,6 +462,9 @@ function Node({
     `${pathOf([at(-h, -h, hi), at(h, -h, hi), at(h, h, hi), at(-h, h, hi), at(-h, -h, hi)])} ` +
     `${pathOf([at(-h, h, hi), at(-h, h, lo), at(h, h, lo), at(h, -h, lo), at(h, -h, hi)])} ` +
     pathOf([at(h, h, hi), at(h, h, lo)])
+  const outline = (h: number, lo: number, hi: number) =>
+    `${pathOf([at(-h, -h, hi), at(h, -h, hi), at(h, h, hi), at(-h, h, hi), at(-h, -h, hi)])} ` +
+    pathOf([at(-h, h, hi), at(-h, h, lo), at(h, h, lo), at(h, -h, lo), at(h, -h, hi)])
   const hidden = (h: number, lo: number, hi: number) =>
     `${pathOf([at(-h, -h, lo), at(h, -h, lo)])} ${pathOf([at(-h, -h, lo), at(-h, h, lo)])} ${pathOf([at(-h, -h, lo), at(-h, -h, hi)])}`
   const [cx, cy] = at(0, 0, z0 + q)
@@ -607,37 +618,43 @@ function Node({
             />
           )}
 
-          {/* The far edges of the frame, seen once the box has risen. */}
+          {/* Behind the figure: the far faces of the glass and the frame's hidden edges. */}
           <g style={rise}>
             <path d={hidden(shell, z0 - 10, z1 + 10)} stroke={G.d400} strokeOpacity="0.6" strokeWidth="0.9" strokeDasharray="3 3" fill="none" />
+            <polygon points={deck(q, z0)} fill={G.d700} fillOpacity="0.3" />
+            <polygon points={poly(at(-q, -q, z1), at(-q, q, z1), at(-q, q, z0), at(-q, -q, z0))} fill={G.d700} fillOpacity="0.45" />
+            <polygon points={poly(at(-q, -q, z1), at(q, -q, z1), at(q, -q, z0), at(-q, -q, z0))} fill={G.d600} fillOpacity="0.4" />
+            <path d={hidden(q, z0, z1)} stroke={G.d300} strokeOpacity="0.7" strokeWidth="1" fill="none" />
           </g>
 
-          {/* The figure inside, which stays where it is when the box rises. */}
+          {/* The figure, lit from within; it stays put when the box rises. */}
+          <ellipse cx={cx} cy={cy + 2} rx={q * 1.05} ry={q * 0.95} fill={`url(#${uid}-core)`} />
           <g transform={`translate(${(cx - q).toFixed(1)} ${(cy - q - 2).toFixed(1)}) scale(${(2 * q) / 64})`} filter={`url(#${uid}-lift)`}>
             <Figure index={index} accent={G.d500} deep={G.d800} />
           </g>
 
-          {/* The box: solid green with softened edges and a raised block on its lid. */}
+          {/* In front: light green glass the figure shows through, with a raised block on the lid. */}
           <g style={rise}>
-            <g strokeWidth="3" strokeLinejoin="round">
-              <polygon points={left(q, z0, z1)} fill={G.d600} stroke={G.d600} fillOpacity="0.94" strokeOpacity="0.94" />
-              <polygon points={right(q, z0, z1)} fill={G.d800} stroke={G.d800} fillOpacity="0.94" strokeOpacity="0.94" />
-              <polygon points={deck(q, z1)} fill={G.d500} stroke={G.d500} />
-            </g>
-            <path d={pathOf([at(q, q, z0 + 2), at(q, q, z1 - 1)])} stroke={G.d500} strokeOpacity="0.8" strokeWidth="2.6" strokeLinecap="round" />
-            <path d={pathOf([at(-q, q, z1), at(q, q, z1), at(q, -q, z1)])} stroke={G.d400} strokeWidth="1.8" strokeLinejoin="round" fill="none" />
-            {step(q * 0.52, z1, z1 + 5, G.d400, G.d600, G.d700)}
-            <polygon points={deck(q * 0.3, z1 + 5)} fill={G.d300} />
+            <polygon points={left(q, z0, z1)} fill={G.d400} fillOpacity="0.22" />
+            <polygon points={right(q, z0, z1)} fill={G.d500} fillOpacity="0.3" />
+            <polygon points={deck(q, z1)} fill={G.d400} fillOpacity="0.3" />
+            <g opacity="0.5">{step(q * 0.52, z1, z1 + 5, G.d300, G.d500, G.d600)}</g>
+            <polygon points={deck(q * 0.52, z1 + 5)} fill="none" stroke={G.d100} strokeWidth="0.8" />
             {!reduce && (
               <polygon
                 points={poly(at(-q, -q, z1), at(q, -q, z1), at(q, -q, z0), at(q, q, z0), at(-q, q, z0), at(-q, q, z1))}
-                fill={G.d300}
+                fill={G.d200}
                 fillOpacity="0.35"
                 opacity="0"
               >
                 {flash}
               </polygon>
             )}
+            <path d={outline(q, z0, z1)} stroke={G.d700} strokeWidth="1.4" strokeLinejoin="round" fill="none" />
+            <path d={pathOf([at(q, q, z1), at(q, q, z0)])} stroke="#fff" strokeOpacity="0.6" strokeWidth="1" />
+            <path d={pathOf([at(-q, q, z1), at(q, q, z1), at(q, -q, z1)])} stroke="#fff" strokeOpacity="0.85" strokeWidth="1" transform="translate(0 1.5)" fill="none" />
+
+            <Work index={index} at={at} q={q} z1={z1} reduce={reduce} delay={index * 0.5} />
 
             <path d={edges(shell, z0 - 10, z1 + 10)} stroke={G.d400} strokeOpacity="0.8" strokeWidth="0.9" strokeLinejoin="round" fill="none" />
             {[at(-shell, shell, z0 + 18), at(shell, -shell, z1 - 8), at(shell, shell, z0 - 10), at(-shell, -shell, z1 + 10)].map(([dx, dy], k) => (
@@ -664,13 +681,135 @@ function Node({
   )
 }
 
-type Task = "tablet" | "carry" | "type" | "wrench" | "heart" | "scan"
+/*
+  The flying robot's job on the box, drawn on the box so it rises with it:
+  pressing a seal onto the right face, welding a seam on it with sparks, or
+  sweeping a scan line down the left face.
+*/
+function Work({
+  index,
+  at,
+  q,
+  z1,
+  reduce,
+  delay,
+}: {
+  index: number
+  at: (dx: number, dy: number, z: number) => Pt
+  q: number
+  z1: number
+  reduce: boolean
+  delay: number
+}) {
+  const task = FLYER[index]
+  const begin = `${-delay}s`
+
+  if (task === "stamp") {
+    // The seal lands at (52, 36) on the right face as the stamp presses.
+    const [px, py] = at(q, q - 52, z1 - 36)
+    return (
+      <g>
+        <g transform={face(at(q, q, z1), -1)} opacity={reduce ? 1 : 0}>
+          {!reduce && (
+            <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.46;0.52;0.85;1" dur="2.4s" begin={begin} repeatCount="indefinite" />
+          )}
+          <circle cx="52" cy="36" r="9.5" fill={G.d50} fillOpacity="0.92" stroke={G.d500} strokeWidth="1.4" />
+          <circle cx="52" cy="36" r="6.8" fill="none" stroke={G.d300} strokeWidth="0.8" strokeDasharray="2 1.6" />
+          <path d="M47.6 36.2 l3 3 l6 -6.6" stroke={G.d600} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+        <Robot x={px + 12.4} y={py + 12.6} facing={-1} task="stamp" reduce={reduce} delay={delay} flying />
+      </g>
+    )
+  }
+
+  if (task === "weld") {
+    const [px, py] = at(q, q - 50, z1 - 44)
+    return (
+      <g>
+        {/* The seam it has welded so far, and the hot spot. */}
+        <g transform={face(at(q, q, z1), -1)}>
+          <path d="M20 44 H50" stroke={G.d200} strokeWidth="1.6" strokeLinecap="round" strokeDasharray="3 2" />
+        </g>
+        <g transform={`translate(${px.toFixed(1)} ${py.toFixed(1)})`}>
+          <circle r="6" fill={G.d100} opacity="0.8">
+            {!reduce && <animate attributeName="opacity" values="0.35;1;0.55;0.95;0.35" dur="0.5s" repeatCount="indefinite" />}
+          </circle>
+          <circle r="2.2" fill="#fff" />
+          {!reduce &&
+            [10, 35, 60, 85, 110, 135, 160].map((deg, k) => {
+              const rad = (deg * Math.PI) / 180
+              const len = 11 + (k % 3) * 3
+              return (
+                <circle key={deg} r={k % 2 ? 0.8 : 1.1} fill={k % 2 ? G.d200 : "#fff"}>
+                  <animateTransform
+                    attributeName="transform"
+                    type="translate"
+                    values={`0 0;${(Math.cos(rad) * len).toFixed(1)} ${(Math.sin(rad) * len * 0.7 + 4).toFixed(1)}`}
+                    dur="0.7s"
+                    begin={`${-k * 0.1}s`}
+                    repeatCount="indefinite"
+                  />
+                  <animate attributeName="opacity" values="1;0" dur="0.7s" begin={`${-k * 0.1}s`} repeatCount="indefinite" />
+                </circle>
+              )
+            })}
+        </g>
+        <Robot x={px + 13.6} y={py + 11.8} facing={-1} task="weld" reduce={reduce} delay={delay} flying />
+      </g>
+    )
+  }
+
+  // laser: a scan line sweeps down the left face and back, lit by a fan from the robot.
+  const [sx, sy] = at(-q + 8, q, z1 - 34)
+  const sweep = (y: number) => `8,34 0,${y} 72,${y}`
+  return (
+    <g>
+      <g transform={face(at(-q, q, z1), 1)}>
+        <polygon points={sweep(36)} fill={G.d100} opacity="0.35">
+          {!reduce && (
+            <animate
+              attributeName="points"
+              values={`${sweep(8)};${sweep(64)};${sweep(8)}`}
+              dur="3s"
+              begin={begin}
+              repeatCount="indefinite"
+              calcMode="spline"
+              keyTimes="0;0.5;1"
+              keySplines=".45 0 .55 1;.45 0 .55 1"
+            />
+          )}
+        </polygon>
+        <g transform="translate(0 36)">
+          {!reduce && (
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0 8;0 64;0 8"
+              dur="3s"
+              begin={begin}
+              repeatCount="indefinite"
+              calcMode="spline"
+              keyTimes="0;0.5;1"
+              keySplines=".45 0 .55 1;.45 0 .55 1"
+            />
+          )}
+          <path d="M0 0 H72" stroke={G.d100} strokeWidth="3.4" strokeOpacity="0.6" />
+          <path d="M0 0 H72" stroke="#fff" strokeWidth="1.1" />
+        </g>
+      </g>
+      <Robot x={sx - 12.2} y={sy + 12.7} facing={1} task="laser" reduce={reduce} delay={delay} flying />
+    </g>
+  )
+}
+
+type Task = "tablet" | "carry" | "type" | "wrench" | "heart" | "water" | "stamp" | "weld" | "laser"
 const ROBOT = 1.3 // the robots' scale: about 30 units tall
 
 /*
   A robot, drawn 23 units tall and scaled by ROBOT, standing at (x, y) and facing right, or left when
   facing is -1: a round white head with a dark visor and two lit eyes, a small
-  body hovering over a glow, and an arm that does its task.
+  body hovering over a glow (or a jet flame, when flying), and an arm that does
+  its task.
 */
 function Robot({
   x,
@@ -680,6 +819,7 @@ function Robot({
   reduce,
   delay,
   travel,
+  flying,
 }: {
   x: number
   y: number
@@ -688,6 +828,7 @@ function Robot({
   reduce: boolean
   delay: number
   travel?: readonly [number, number]
+  flying?: boolean
 }) {
   const sh: Pt = [2.6, -10.6] // the shoulder the front arm turns on
   const ease = { calcMode: "spline", keyTimes: "0;0.5;1", keySplines: ".45 0 .55 1;.45 0 .55 1" } as const
@@ -758,16 +899,66 @@ function Robot({
             )}
             <path d="M0 2.6 L-3 -0.2 A1.7 1.7 0 0 1 0 -2.3 A1.7 1.7 0 0 1 3 -0.2 Z" fill={G.d500} />
           </g>
+          {/* Small hearts drifting up toward the box. */}
+          {!reduce &&
+            [0, 1, 2].map((k) => (
+              <path key={k} d="M0 1.6 L-1.9 -0.1 A1.05 1.05 0 0 1 0 -1.4 A1.05 1.05 0 0 1 1.9 -0.1 Z" fill={G.d400} opacity="0">
+                <animateTransform
+                  attributeName="transform"
+                  type="translate"
+                  values={`0 0;${4 + k * 2} -16`}
+                  dur="2.4s"
+                  begin={`${-k * 0.8 - delay}s`}
+                  repeatCount="indefinite"
+                />
+                <animate attributeName="opacity" values="0;1;0" dur="2.4s" begin={`${-k * 0.8 - delay}s`} repeatCount="indefinite" />
+              </path>
+            ))}
         </g>
       </g>
     ),
-    scan: (
+    water: (
+      <g>
+        {swing(14, 3)}
+        {limb(sh, [6.2, -9])}
+        <rect x="5.4" y="-11.8" width="4.8" height="3.8" rx="0.9" fill={G.d500} />
+        <path d="M6.2 -11.8 C6.6 -14 9 -14 9.4 -11.8" stroke={G.d600} strokeWidth="0.8" fill="none" />
+        <path d="M10.2 -10.8 L13.4 -12.6" stroke={G.d500} strokeWidth="1.1" strokeLinecap="round" />
+      </g>
+    ),
+    stamp: (
+      <g>
+        {!reduce && (
+          <animateTransform
+            attributeName="transform"
+            type="translate"
+            values="0 0;2.8 0.4;0 0"
+            dur="2.4s"
+            begin={`${-delay}s`}
+            repeatCount="indefinite"
+            calcMode="spline"
+            keyTimes="0;0.5;1"
+            keySplines=".7 0 .3 1;.7 0 .3 1"
+          />
+        )}
+        {limb(sh, [6.6, -9.4])}
+        <rect x="6.2" y="-10.6" width="2.4" height="2.4" rx="0.5" fill={G.d700} />
+        <rect x="8.4" y="-12.6" width="1.8" height="6.4" rx="0.5" fill={G.d500} />
+      </g>
+    ),
+    weld: (
+      <g>
+        {swing(6, 0.3)}
+        {limb(sh, [6.6, -9.4])}
+        <rect x="5.8" y="-10.8" width="4.2" height="2.6" rx="0.6" fill={G.d700} />
+        <path d="M10 -9.6 L11.2 -9" stroke={G.d400} strokeWidth="1.2" strokeLinecap="round" />
+      </g>
+    ),
+    laser: (
       <g>
         {limb(sh, [6.6, -9.4])}
-        <rect x="6" y="-11.4" width="3.4" height="2.6" rx="0.6" fill={G.d700} />
-        <polygon points="9,-10.6 28,-36 36,-26" fill={G.d300}>
-          {!reduce && <animate attributeName="opacity" values="0.15;0.55;0.15" dur="1.6s" begin={`${-delay}s`} repeatCount="indefinite" />}
-        </polygon>
+        <rect x="6" y="-11.2" width="3.6" height="2.8" rx="0.6" fill={G.d700} />
+        <circle cx="9.6" cy="-9.8" r="0.9" fill={G.d200} />
       </g>
     ),
   }
@@ -787,7 +978,32 @@ function Robot({
         />
       )}
       <g transform={`scale(${facing * ROBOT} ${ROBOT})`}>
-        <ellipse cx="0" cy="0" rx="6" ry="2" fill={G.d300} opacity="0.5" />
+        {flying ? null : <ellipse cx="0" cy="0" rx="6" ry="2" fill={G.d300} opacity="0.5" />}
+
+        {task === "water" && (
+          <g>
+            {/* Drops falling from the spout onto a sprout that sways as it grows. */}
+            {!reduce &&
+              [0, 1, 2].map((k) => (
+                <circle key={k} cx="13.6" cy="-12" r="0.6" fill={G.d300} opacity="0">
+                  <animateTransform attributeName="transform" type="translate" values="0 0;1 9" dur="0.9s" begin={`${-k * 0.3}s`} repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0;1;0" dur="0.9s" begin={`${-k * 0.3}s`} repeatCount="indefinite" />
+                </circle>
+              ))}
+            <g transform="translate(15 0)">
+              <g>
+                {!reduce && (
+                  <animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="3s" begin={`${-delay}s`} repeatCount="indefinite" />
+                )}
+                <path d="M0 0 C0 -2.5 0.6 -4.5 0 -7.4" stroke={G.d600} strokeWidth="1" fill="none" />
+                <path d="M0 -3.6 C-3 -4.6 -4 -6.6 -3.4 -7.6 C-1.6 -7.2 -0.4 -5.6 0 -3.6 Z" fill={G.d400} />
+                <path d="M0 -5.2 C2.8 -6.2 3.8 -8.4 3 -9.4 C1.4 -8.8 0.2 -7.2 0 -5.2 Z" fill={G.d500} />
+                <circle cx="0" cy="-7.6" r="1" fill={G.d300} />
+              </g>
+            </g>
+            <ellipse cx="15" cy="0.4" rx="2.6" ry="0.9" fill={G.d600} />
+          </g>
+        )}
 
         {task === "type" && (
           <g>
@@ -797,7 +1013,24 @@ function Robot({
             <g>
               {!reduce && <animate attributeName="opacity" values="0.75;1;0.75" dur="2s" begin={`${-delay}s`} repeatCount="indefinite" />}
               <polygon points="9,-22 21,-16 21,-26 9,-32" fill={G.d50} stroke={G.d400} strokeWidth="0.8" />
-              <path d="M11.5 -23.5 v-3 M14 -22.3 v-5 M16.5 -21 v-3.6 M19 -19.8 v-5.6" stroke={G.d500} strokeWidth="1.4" strokeLinecap="round" />
+              {[
+                [11.5, -23.5],
+                [14, -22.3],
+                [16.5, -21],
+                [19, -19.8],
+              ].map(([bx, by], k) => (
+                <path key={k} d={`M${bx} ${by} v-${2 + k}`} stroke={G.d500} strokeWidth="1.4" strokeLinecap="round">
+                  {!reduce && (
+                    <animate
+                      attributeName="d"
+                      values={`M${bx} ${by} v-1.2;M${bx} ${by} v-5.6;M${bx} ${by} v-1.2`}
+                      dur="1.8s"
+                      begin={`${-k * 0.35 - delay}s`}
+                      repeatCount="indefinite"
+                    />
+                  )}
+                </path>
+              ))}
             </g>
           </g>
         )}
@@ -807,12 +1040,20 @@ function Robot({
             <animateTransform
               attributeName="transform"
               type="translate"
-              values="0 0;0 -1.5;0 0"
-              dur="2.2s"
+              values={flying ? "0 0;0 -2.6;0 0" : "0 0;0 -1.5;0 0"}
+              dur={flying ? "2.6s" : "2.2s"}
               begin={`${-delay}s`}
               repeatCount="indefinite"
               {...ease}
             />
+          )}
+          {flying && (
+            <g>
+              <polygon points="-1.8,-4 1.8,-4 0,2.4" fill={G.d300}>
+                {!reduce && <animate attributeName="opacity" values="0.6;1;0.6" dur="0.25s" repeatCount="indefinite" />}
+              </polygon>
+              <polygon points="-0.9,-4 0.9,-4 0,0" fill="#fff" />
+            </g>
           )}
           {/* The far arm, then the body and head. */}
           {limb([-2.4, -10.6], task === "carry" || task === "type" ? [5, -7.4] : [-4.6, -6.8])}
