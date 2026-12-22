@@ -1,7 +1,7 @@
 import { motion } from "motion/react"
 import { useState } from "react"
 import { Link } from "react-router"
-import { HeroHandshake } from "@/components/site/converge"
+import { HeroHandshake } from "@/components/site/hero-handshake"
 import { CtaBand } from "@/components/site/cta-band"
 import { GlobePanel } from "@/components/site/globe"
 import { Arrow, CountUp, EASE, GridPanel, Reveal, SplitWords, Stagger, StaggerItem } from "@/components/site/motion"

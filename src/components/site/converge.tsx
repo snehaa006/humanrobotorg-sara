@@ -1,6 +1,5 @@
 import { motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react"
 import { useRef } from "react"
-import { EASE } from "@/components/site/motion"
 import { cn } from "@/lib/utils"
 
 /**
@@ -52,58 +51,6 @@ function Halves({
         className={img}
         style={{ x: right, clipPath: `inset(0 0 0 ${split}%)` }}
       />
-    </div>
-  )
-}
-
-/**
- * The hero handshake: the two figures glide in from the sides and meet as the page
- * loads, then drift slowly as the page scrolls. Sized like the original: full-bleed
- * cover on desktop, a masked band on phones.
- */
-export function HeroHandshake({ src }: { src: string }) {
-  const reduce = useReducedMotion()
-  const ref = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] })
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "12%"])
-  const from = reduce ? "0%" : "4%"
-  const img = "absolute inset-0 h-full w-full select-none object-cover object-center"
-
-  return (
-    <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-      <motion.div
-        className="relative aspect-[4752/2652] w-full max-md:scale-[1.35] max-md:[mask-image:linear-gradient(to_bottom,transparent,#000_20%,#000_80%,transparent)] md:absolute md:inset-0 md:aspect-auto"
-        style={reduce ? undefined : { y }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.4, ease: EASE }}
-      >
-        <motion.img
-          src={src}
-          alt=""
-          width={3200}
-          height={1786}
-          draggable={false}
-          fetchPriority="high"
-          className={img}
-          style={{ clipPath: "inset(0 50% 0 0)" }}
-          initial={{ x: `-${from}` }}
-          animate={{ x: "0%" }}
-          transition={{ duration: 2.2, ease: EASE, delay: 0.1 }}
-        />
-        <motion.img
-          src={src}
-          alt=""
-          width={3200}
-          height={1786}
-          draggable={false}
-          className={img}
-          style={{ clipPath: "inset(0 0 0 50%)" }}
-          initial={{ x: from }}
-          animate={{ x: "0%" }}
-          transition={{ duration: 2.2, ease: EASE, delay: 0.1 }}
-        />
-      </motion.div>
     </div>
   )
 }
