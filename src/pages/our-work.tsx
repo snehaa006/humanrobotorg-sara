@@ -1,9 +1,11 @@
-import { motion, useScroll, useTransform } from "motion/react"
-import { useRef, useState } from "react"
-import library from "@/assets/images/library.webp"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { useState } from "react"
 import { CtaBand } from "@/components/site/cta-band"
 import { EASE, Reveal, SplitWords, Stagger, StaggerItem } from "@/components/site/motion"
 import { SectionHead } from "@/components/site/page-hero"
+import { EssayCards } from "@/components/site/essay-cards"
+import { LibraryScene } from "@/components/site/library-scene"
+import { TeamRow } from "@/components/site/team-row"
 import { VideoDialog } from "@/components/site/video"
 import { team } from "@/data/team"
 import {
@@ -57,12 +59,8 @@ export default function OurWorkPage() {
 }
 
 function Hero() {
-  const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] })
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "10%"])
-
   return (
-    <section ref={ref} aria-labelledby="page-title" className="overflow-hidden bg-paper">
+    <section aria-labelledby="page-title" className="overflow-hidden bg-paper">
       <div className="container-ihr grid items-center gap-8 pt-8 md:grid-cols-[1fr_420px] md:gap-12">
         <div className="pb-10">
           <motion.p className="eyebrow m-0 mb-3.5 text-teal-text" {...fade(0)}>
@@ -93,122 +91,123 @@ function Hero() {
             </ul>
           </motion.nav>
         </div>
-        <motion.div
-          style={{ y }}
-          initial={{ opacity: 0, y: 40, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 1.2, ease: EASE, delay: 0.15 }}
-        >
-          <img
-            src={library}
-            alt="A person reads atop a ladder held steady by a robot"
-            width={2560}
-            height={2560}
-            className="hero-mask mx-auto h-[280px] w-auto max-w-full object-contain object-bottom md:h-[400px]"
-          />
-        </motion.div>
+        <LibraryScene />
       </div>
     </section>
   )
 }
 
 function Events({ onPlay }: { onPlay: (v: Video) => void }) {
+  const [list, setList] = useState<"past" | "talks">("past")
+  const reduce = useReducedMotion()
+  const rise = (i: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 16 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.6, ease: EASE, delay: i * 0.06 },
+        }
+  const row =
+    "rounded-[6px] border border-rule-strong bg-white p-5 transition-[border-color,box-shadow,transform] duration-300 md:grid-cols-[200px_minmax(0,1fr)_auto] md:gap-x-8 md:p-6"
+
   return (
     <section id="events" aria-labelledby="events-title" className="scroll-mt-20 border-t border-rule bg-white">
-      <div className="container-ihr py-12 md:py-[72px]">
-        <Reveal>
+      <div className="container-ihr grid gap-10 py-12 md:py-[72px] lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14">
+        <Reveal className="flex flex-col">
           <p className="eyebrow m-0 mb-3.5 text-teal-text">01 — Events</p>
-          <div className="mb-9 flex flex-wrap items-baseline justify-between gap-3">
-            <h2
-              id="events-title"
-              className="m-0 text-[30px] leading-[1.1] font-semibold tracking-[-0.01em] md:text-[34px]"
+          <h2 id="events-title" className="m-0 text-[30px] leading-[1.1] font-semibold tracking-[-0.01em] md:text-[34px]">
+            Where we’ll be.
+          </h2>
+          <p className="mt-3 mb-0 text-[15px] leading-[1.5] text-ink-2">Nothing on the calendar right now. New dates are posted here first.</p>
+          <span className="relative mt-6 inline-flex w-fit">
+            <select
+              value={list}
+              onChange={(e) => setList(e.target.value as "past" | "talks")}
+              aria-label="Event list"
+              className="cursor-pointer appearance-none rounded-full border border-rule-strong bg-white py-2 pr-10 pl-4 text-[13px] font-medium text-ink shadow-[0_1px_2px_rgba(15,29,28,0.06)] transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
             >
-              Where we’ll be.
-            </h2>
-            <a href="#past" className="group text-[14px] text-ink-2 hover:text-teal-text">
-              Past events and speaking{" "}
-              <span className="inline-block transition-transform duration-300 group-hover:translate-y-0.5">↓</span>
-            </a>
-          </div>
-          <p className="m-0 text-[15px] text-ink-2">Nothing on the calendar right now. New dates are posted here first.</p>
+              <option value="past">Past Humane Robotics events</option>
+              <option value="talks">Speaking engagements</option>
+            </select>
+            <svg viewBox="0 0 16 16" className="pointer-events-none absolute top-1/2 right-3.5 size-3 -translate-y-1/2 text-ink-2" aria-hidden="true">
+              <path d="M3.5 6 L8 10.5 L12.5 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <a href="#past" className="group mt-6 text-[14px] text-teal-text lg:mt-auto">
+            Past events and speaking{" "}
+            <span className="inline-block transition-transform duration-300 group-hover:translate-y-0.5">↓</span>
+          </a>
         </Reveal>
 
-        <div id="past" className="mt-12 grid scroll-mt-20 gap-10 md:grid-cols-2 md:gap-14">
-          <div>
-            <Reveal as="p" className="eyebrow m-0 mb-1 text-teal-text">
-              <span role="heading" aria-level={3}>
-                Past Humane Robotics events
-              </span>
-            </Reveal>
-            <Stagger as="ul" className="m-0 list-none border-b border-rule-strong p-0">
-              {pastEvents.map((e) => (
-                <StaggerItem as="li" key={e.title} className="border-t border-rule-strong first:border-t-0">
-                  <a
-                    href={e.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group block py-4 text-ink transition-[padding] duration-300 hover:pl-2"
-                  >
-                    <span className="block text-[16px] leading-[1.35] font-semibold transition-colors group-hover:text-teal-text">
-                      {e.title}{" "}
+        <div id="past" className="scroll-mt-24">
+          <h3 className="sr-only">{list === "past" ? "Past Humane Robotics events" : "Speaking engagements"}</h3>
+          <AnimatePresence mode="wait" initial={false}>
+            {list === "past" ? (
+              <motion.ul
+                key="past"
+                exit={reduce ? undefined : { opacity: 0, y: -8, transition: { duration: 0.2 } }}
+                className="m-0 flex list-none flex-col gap-4 p-0"
+              >
+                {pastEvents.map((e, i) => (
+                  <motion.li key={e.title} {...rise(i)}>
+                    <a
+                      href={e.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-5 gap-y-3 text-ink hover:-translate-y-0.5 hover:border-teal/45 hover:shadow-[0_18px_34px_-24px_rgba(15,29,28,0.45)] ${row}`}
+                    >
+                      <span className="block">
+                        <span className="block text-[17px] leading-tight font-semibold">{e.place}</span>
+                        {e.date ? (
+                          <time dateTime={isoDate(e.date)} className="mt-1 block text-[12.5px] text-ink-2">
+                            {e.date}
+                          </time>
+                        ) : null}
+                      </span>
+                      <span className="col-span-2 row-start-2 block max-w-[30ch] text-[19px] leading-[1.25] font-semibold tracking-[-0.01em] transition-colors group-hover:text-teal-text md:col-span-1 md:col-start-2 md:row-start-1 md:text-[21px]">
+                        {e.title}
+                      </span>
                       <span
                         aria-hidden="true"
-                        className="inline-block transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        className="col-start-2 row-start-1 grid h-9 w-14 place-items-center rounded-full border border-rule-strong text-[15px] text-ink-2 transition-[background-color,color,border-color] duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-white md:col-start-3 md:self-center"
                       >
-                        ↗
+                        <span className="inline-block transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
                       </span>
-                    </span>
-                    <span className="mt-1 block text-[13px] text-ink-2">
-                      {e.date ? (
-                        <time dateTime={isoDate(e.date)}>
-                          {e.place} · {e.date}
-                        </time>
-                      ) : (
-                        e.place
-                      )}
-                    </span>
-                  </a>
-                </StaggerItem>
-              ))}
-            </Stagger>
-          </div>
-          <div>
-            <Reveal as="p" delay={0.08} className="eyebrow m-0 mb-1 text-teal-text">
-              <span role="heading" aria-level={3}>
-                Speaking engagements
-              </span>
-            </Reveal>
-            <Stagger as="ul" gap={0.06} className="m-0 list-none border-b border-rule-strong p-0">
-              {engagements.map((g) => (
-                <StaggerItem as="li" key={g.venue} className="border-t border-rule-strong py-4 first:border-t-0">
-                  <p className="m-0 text-[16px] leading-[1.35] font-semibold">{g.venue}</p>
-                  <ul className="m-0 mt-1.5 flex list-none flex-col gap-1 p-0">
-                    {g.talks.map((t) => (
-                      <li key={t.title} className="text-[14px] leading-[1.45] text-ink-2">
-                        {isVideo(t) ? (
-                          <button
-                            type="button"
-                            onClick={() => onPlay(t)}
-                            className="link group cursor-pointer text-left"
-                          >
-                            {t.title}{" "}
-                            <span
-                              aria-hidden="true"
-                              className="inline-block text-[11px] transition-transform duration-300 group-hover:scale-125"
-                            >
-                              ▶
-                            </span>
-                          </button>
-                        ) : (
-                          t.title
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </StaggerItem>
-              ))}
-            </Stagger>
-          </div>
+                    </a>
+                  </motion.li>
+                ))}
+              </motion.ul>
+            ) : (
+              <motion.ul
+                key="talks"
+                exit={reduce ? undefined : { opacity: 0, y: -8, transition: { duration: 0.2 } }}
+                className="m-0 flex list-none flex-col gap-4 p-0"
+              >
+                {engagements.map((g, i) => (
+                  <motion.li key={g.venue} {...rise(i)} className={`grid gap-y-2.5 hover:border-teal/45 ${row}`}>
+                    <p className="m-0 text-[17px] leading-[1.3] font-semibold">{g.venue}</p>
+                    <ul className="m-0 flex list-none flex-col gap-1.5 p-0 md:col-span-2">
+                      {g.talks.map((t) => (
+                        <li key={t.title} className="text-[15px] leading-[1.45] text-ink-2">
+                          {isVideo(t) ? (
+                            <button type="button" onClick={() => onPlay(t)} className="link group cursor-pointer text-left">
+                              {t.title}{" "}
+                              <span aria-hidden="true" className="inline-block text-[11px] transition-transform duration-300 group-hover:scale-125">
+                                ▶
+                              </span>
+                            </button>
+                          ) : (
+                            t.title
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.li>
+                ))}
+              </motion.ul>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </section>
@@ -302,82 +301,18 @@ function Catch({ onPlay }: { onPlay: (v: Video) => void }) {
 
 function Journal() {
   return (
-    <section id="journal" aria-labelledby="journal-title" className="scroll-mt-20 border-t border-rule bg-white">
+    <section id="journal" aria-labelledby="journal-title" className="scroll-mt-20 overflow-hidden border-t border-rule bg-white">
       <div className="container-ihr py-12 md:py-[72px]">
-        <Reveal>
-          <p className="eyebrow m-0 mb-3.5 text-teal-text">03 — Journal</p>
-          <div className="mb-9 flex flex-wrap items-baseline justify-between gap-3">
-            <h2
-              id="journal-title"
-              className="m-0 text-[30px] leading-[1.1] font-semibold tracking-[-0.01em] md:text-[34px]"
-            >
-              Writing from the team.
-            </h2>
-            <p className="m-0 text-[13px] text-ink-2">Published on Substack</p>
-          </div>
-        </Reveal>
-        <Stagger as="ul" gap={0.1} className="m-0 grid list-none gap-4 p-0 md:grid-cols-2">
-          {essays.map((e) => (
-            <StaggerItem as="li" key={e.href}>
-              <a
-                href={e.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="card-lift group relative flex h-full min-h-[240px] flex-col justify-between overflow-hidden rounded-soft border border-rule-strong bg-paper p-[26px] text-ink"
-              >
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-teal transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-x-100"
-                />
-                <div>
-                  <div className="flex justify-between gap-3">
-                    <p className="eyebrow m-0 text-teal-text">Substack · Essay</p>
-                    <p className="eyebrow m-0 text-ink-2">{e.author}</p>
-                  </div>
-                  <h3 className="mt-[18px] mb-0 text-[22px] leading-[1.15] font-semibold">{e.title}</h3>
-                  <p className="mt-2.5 mb-0 text-[13px] leading-[1.5] text-ink-2">{e.excerpt}</p>
-                </div>
-                <span className="mt-4 text-[14px] text-teal-text">
-                  Read <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
-                </span>
-              </a>
-            </StaggerItem>
-          ))}
-        </Stagger>
-
-        <Stagger as="ul" gap={0.1} className="m-0 mt-14 grid list-none gap-4 p-0 md:grid-cols-2" aria-label="Team presence">
-          {team.map((m) => (
-            <StaggerItem
-              as="li"
-              key={m.slug}
-              className="grid grid-cols-[64px_1fr] items-start gap-4 rounded-soft border border-rule-strong bg-paper p-5"
-            >
-              <div className="h-16 w-16 overflow-hidden rounded-full bg-[#ddd]">
-                <img
-                  src={m.photo}
-                  alt={m.name}
-                  loading="lazy"
-                  width={128}
-                  height={128}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div>
-                <h3 className="m-0 text-[15px] font-semibold">{m.name}</h3>
-                <p className="eyebrow mt-[3px] mb-2.5 text-teal-text">{m.role}</p>
-                <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-                  {m.links.map((l) => (
-                    <li key={l.href}>
-                      <a href={l.href} target="_blank" rel="noopener noreferrer" className="jump-pill">
-                        {l.label === "Google Scholar" ? "Scholar" : l.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </StaggerItem>
-          ))}
-        </Stagger>
+        <EssayCards
+          essays={essays}
+          id="journal-title"
+          eyebrow="03 — Journal"
+          title="Writing from the team."
+          note="Published on Substack"
+        />
+        <div className="mt-20 md:mt-28">
+          <TeamRow team={team} label="Team presence" />
+        </div>
       </div>
     </section>
   )

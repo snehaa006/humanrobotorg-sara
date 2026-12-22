@@ -3,7 +3,7 @@ import { CtaBand } from "@/components/site/cta-band";
 import { Mission } from "@/components/site/mission";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { PageHero } from "@/components/site/page-hero";
-import { TeamCard } from "@/components/site/team-card";
+import { TeamRow } from "@/components/site/team-row";
 import { companyFaq } from "@/data/faq";
 import { site } from "@/data/site";
 import { team } from "@/data/team";
@@ -150,31 +150,7 @@ export default function AboutPage() {
         className="border-t border-rule bg-white"
       >
         <div className="container-ihr py-12 md:py-[72px]">
-          <Reveal>
-            <p className="eyebrow m-0 mb-3.5 text-teal-text">Founders</p>
-            <h2
-              id="team-title"
-              className="m-0 mb-9 text-[30px] leading-[1.1] font-semibold md:text-[34px]"
-            >
-              Meet the team.
-            </h2>
-          </Reveal>
-          <Stagger
-            as="ul"
-            gap={0.12}
-            className="m-0 grid list-none gap-6 p-0 md:grid-cols-2 md:gap-8"
-          >
-            {team.map((m) => (
-              <StaggerItem
-                as="li"
-                key={m.slug}
-                id={m.slug}
-                className="scroll-mt-24"
-              >
-                <TeamCard member={m} />
-              </StaggerItem>
-            ))}
-          </Stagger>
+          <TeamRow team={team} id="team-title" eyebrow="Founders" title="Meet the team." anchors />
           <Reveal
             as="article"
             id="leadership"

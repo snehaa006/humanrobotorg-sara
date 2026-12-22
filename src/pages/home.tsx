@@ -7,7 +7,7 @@ import { GlobePanel } from "@/components/site/globe"
 import { Arrow, CountUp, EASE, GridPanel, Reveal, SplitWords, Stagger, StaggerItem } from "@/components/site/motion"
 import { Mission } from "@/components/site/mission"
 import { ReportPopup } from "@/components/site/report-popup"
-import { TeamCard } from "@/components/site/team-card"
+import { TeamRow } from "@/components/site/team-row"
 import { VideoDialog } from "@/components/site/video"
 import { layers } from "@/data/faq"
 import { corridor } from "@/data/research"
@@ -231,19 +231,7 @@ function Team() {
   return (
     <section aria-labelledby="team-title" className="border-t border-rule bg-paper">
       <div className="container-ihr py-12 md:py-[72px]">
-        <Reveal>
-          <p className="eyebrow m-0 mb-3.5 text-teal-text">04 — Core team</p>
-          <h2 id="team-title" className="m-0 mb-9 text-[30px] leading-[1.1] font-semibold md:text-[34px]">
-            Meet the team.
-          </h2>
-        </Reveal>
-        <Stagger as="ul" gap={0.12} className="m-0 grid list-none gap-6 p-0 md:grid-cols-2 md:gap-8">
-          {team.map((m) => (
-            <StaggerItem as="li" key={m.slug}>
-              <TeamCard member={m} />
-            </StaggerItem>
-          ))}
-        </Stagger>
+        <TeamRow team={team} id="team-title" eyebrow="04 — Core team" title="Meet the team." />
         <Reveal as="p" className="mt-8 mb-0 text-[14px]">
           <Link to="/about" className="link group">
             About Humane Robotics Labs <Arrow />
