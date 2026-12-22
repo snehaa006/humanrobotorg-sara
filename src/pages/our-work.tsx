@@ -134,7 +134,7 @@ function Events({ onPlay }: { onPlay: (v: Video) => void }) {
                     href={e.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group grid grid-cols-[76px_minmax(0,1fr)_auto] items-center gap-4 rounded-[10px] border border-rule-strong bg-white px-4 py-3.5 text-ink transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-teal/45 hover:shadow-[0_16px_30px_-22px_rgba(15,29,28,0.5)] sm:grid-cols-[96px_minmax(0,1fr)_auto] sm:px-5"
+                    className="group grid grid-cols-[76px_minmax(0,1fr)_auto] items-center gap-4 rounded-[10px] border border-rule-strong bg-white px-4 py-3.5 text-ink transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-teal/45 hover:shadow-[0_16px_30px_-22px_rgba(15,29,28,0.5)] sm:grid-cols-[112px_minmax(0,1fr)_auto] sm:px-5"
                   >
                     <span className="block self-start">
                       <span className="block text-[14px] leading-tight font-semibold">{e.place}</span>
@@ -161,37 +161,40 @@ function Events({ onPlay }: { onPlay: (v: Video) => void }) {
             </Stagger>
           </div>
           <div>
-            <Reveal as="p" delay={0.08} className="eyebrow m-0 mb-1 text-teal-text">
+            <Reveal as="p" delay={0.08} className="eyebrow m-0 mb-3 text-teal-text">
               <span role="heading" aria-level={3}>
                 Speaking engagements
               </span>
             </Reveal>
-            <Stagger as="ul" gap={0.06} className="m-0 list-none border-b border-rule-strong p-0">
+            <Stagger as="ul" gap={0.06} className="m-0 flex list-none flex-col gap-2.5 p-0">
               {engagements.map((g) => (
-                <StaggerItem as="li" key={g.venue} className="border-t border-rule-strong py-4 first:border-t-0">
-                  <p className="m-0 text-[16px] leading-[1.35] font-semibold">{g.venue}</p>
-                  <ul className="m-0 mt-1.5 flex list-none flex-col gap-1 p-0">
-                    {g.talks.map((t) => (
-                      <li key={t.title} className="text-[14px] leading-[1.45] text-ink-2">
-                        {isVideo(t) ? (
-                          <button
-                            type="button"
-                            onClick={() => onPlay(t)}
-                            className="link group cursor-pointer text-left"
-                          >
-                            {t.title}{" "}
-                            <span
-                              aria-hidden="true"
-                              className="inline-block text-[11px] transition-transform duration-300 group-hover:scale-125"
-                            >
-                              ▶
-                            </span>
-                          </button>
-                        ) : (
-                          t.title
-                        )}
-                      </li>
-                    ))}
+                <StaggerItem
+                  as="li"
+                  key={g.venue}
+                  className="grid gap-x-4 gap-y-2 rounded-[10px] border border-rule-strong bg-white px-4 py-3.5 transition-[border-color,box-shadow] duration-300 hover:border-teal/45 hover:shadow-[0_16px_30px_-22px_rgba(15,29,28,0.5)] sm:grid-cols-[112px_minmax(0,1fr)] sm:px-5"
+                >
+                  <p className="m-0 pt-px text-[14px] leading-tight font-semibold">{g.venue}</p>
+                  <ul className="m-0 flex list-none flex-col p-0">
+                    {g.talks.map((t) => {
+                      const row = "flex w-full items-center justify-between gap-4 py-1 text-left text-[15px] leading-[1.3] font-semibold text-ink"
+                      return (
+                        <li key={t.title} className="border-t border-rule pt-2 first:border-t-0 first:pt-0 [&:not(:last-child)]:pb-2">
+                          {isVideo(t) ? (
+                            <button type="button" onClick={() => onPlay(t)} className={`group cursor-pointer ${row}`}>
+                              <span className="transition-colors group-hover:text-teal-text">{t.title}</span>
+                              <span
+                                aria-hidden="true"
+                                className="grid size-9 shrink-0 place-items-center rounded-full border border-rule-strong pl-px text-[10px] text-ink-2 transition-[background-color,color,border-color] duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-white"
+                              >
+                                <span className="inline-block transition-transform duration-300 group-hover:scale-110">▶</span>
+                              </span>
+                            </button>
+                          ) : (
+                            <p className={`m-0 min-h-11 ${row}`}>{t.title}</p>
+                          )}
+                        </li>
+                      )
+                    })}
                   </ul>
                 </StaggerItem>
               ))}
