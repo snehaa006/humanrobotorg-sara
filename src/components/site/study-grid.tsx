@@ -1,10 +1,11 @@
 import { motion, useReducedMotion } from "motion/react"
-import { useId, type ReactNode } from "react"
+import { useId, useRef, type ReactNode } from "react"
 import { Link } from "react-router"
 import { Arrow, EASE, Reveal } from "@/components/site/motion"
 import type { Study } from "@/data/studies"
 import { cn } from "@/lib/utils"
 import { G } from "./palette"
+import { useSvgPlay } from "./use-svg-play"
 
 const INK = "#13201f"
 const SKIN = "#f1c4ad"
@@ -403,8 +404,10 @@ function Drawing({ index }: { index: number }) {
   const u = (n: string) => `url(#${id}-${n})`
   const n = (s: string) => `${id}-${s}`
   const Scene = ARTS[index % ARTS.length]
+  const ref = useRef<SVGSVGElement>(null)
+  useSvgPlay(ref)
   return (
-    <svg viewBox="0 0 240 200" className="block h-auto w-full" aria-hidden="true">
+    <svg ref={ref} viewBox="0 0 240 200" className="block h-auto w-full" aria-hidden="true">
       <defs>
         <filter id={n("shadow")} x="-30%" y="-30%" width="160%" height="170%">
           <feDropShadow dx="0" dy="5" stdDeviation="6" floodColor={INK} floodOpacity="0.13" />

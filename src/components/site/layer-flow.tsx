@@ -1,8 +1,9 @@
 import { motion, useMotionValue, useReducedMotion, useSpring, type Variants } from "motion/react"
-import { useId, useState, type PointerEvent, type ReactNode } from "react"
+import { useId, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import { EASE, Stagger, StaggerItem } from "@/components/site/motion"
 import { cn } from "@/lib/utils"
 import { G } from "./palette"
+import { useSvgPlay } from "./use-svg-play"
 
 /*
   The three layers as an isometric scene, in the site's greens only. Each layer
@@ -262,8 +263,11 @@ function Scene({
 }) {
   // Fades are fitted to what this view shows, so no edge ends abruptly.
   const [vx, vy, vw, vh] = viewBox.split(" ").map(Number)
+  const ref = useRef<SVGSVGElement>(null)
+  useSvgPlay(ref)
   return (
     <motion.svg
+      ref={ref}
       aria-hidden="true"
       viewBox={viewBox}
       className={cn("block h-auto w-full", className)}

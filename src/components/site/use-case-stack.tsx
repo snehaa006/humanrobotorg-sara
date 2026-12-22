@@ -1,4 +1,4 @@
-import { motion, useInView, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react"
+import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react"
 import { useRef, useState } from "react"
 import { Link } from "react-router"
 import { EASE } from "@/components/site/motion"
@@ -28,12 +28,12 @@ export function UseCaseStack({ items }: { items: UseCase[] }) {
 /**
   A scene in a rounded frame with a glass label and a round play/pause
   button whose ring fills once per loop. It plays while on screen, from the
-  top each time it comes back, unless paused.
+  top each time it comes back, unless paused or covered by the next card.
 */
-function Stage({ index }: { index: number }) {
+function Stage({ index, covered }: { index: number; covered: boolean }) {
   const reduce = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { amount: 0.4 })
+  const inView = useInView(ref, { amount: 0.4 }) && !covered
   const [paused, setPaused] = useState(false)
   const [epoch, setEpoch] = useState(0)
   const [wasInView, setWasInView] = useState(inView)
@@ -98,6 +98,9 @@ function Card({ item, index, total, progress }: { item: UseCase; index: number; 
   const settled = index / last
   const scale = useTransform(progress, [settled, 1], [1, 1 - (last - index) * 0.05])
   const shade = useTransform(progress, [settled, Math.min(1, (index + 1) / last)], [0, index === last ? 0 : 1])
+  // Once the next card has all but covered this one, its scene stops drawing.
+  const [covered, setCovered] = useState(false)
+  useMotionValueEvent(progress, "change", (v) => setCovered(index < last && v > (index + 0.9) / last))
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: 18 },
     whileInView: { opacity: 1, y: 0 },
@@ -160,7 +163,7 @@ function Card({ item, index, total, progress }: { item: UseCase; index: number; 
             </span>
           </div>
         </div>
-        <Stage index={index} />
+        <Stage index={index} covered={covered} />
         {!reduce && (
           <motion.div
             aria-hidden="true"

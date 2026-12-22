@@ -175,8 +175,8 @@ function Bot({
 
   return (
     <g>
-      <ellipse cx="0" cy="3" rx={legs ? 30 : 36} ry="6" fill={INK} opacity="0.16" filter={url("blur")} />
-      <g filter={url("lift")}>
+      <ellipse cx="0" cy="3" rx={legs ? 40 : 48} ry="9" fill={url("shade")} />
+      <g>
         {!legs && <Tf type="translate" values="0 0;0 -7;0 0" dur={3.6} />}
         {gait && <Tf type="translate" {...gait.bob} />}
 
@@ -196,8 +196,8 @@ function Bot({
           ))
         ) : (
           <g>
-            <ellipse cx="0" cy="10" rx="24" ry="5" fill={RING} opacity="0.45" filter={url("blur")}>
-              <An values="0.3;0.6;0.3" dur={1.8} />
+            <ellipse cx="0" cy="10" rx="32" ry="8" fill={url("pool")} opacity="0.7">
+              <An values="0.5;1;0.5" dur={1.8} />
             </ellipse>
             <path
               d="M-22 -76 C-27 -54 -31 -34 -29 -19 C-27 -9 -18 -5 0 -5 C18 -5 27 -9 29 -19 C31 -34 27 -54 22 -76 Z"
@@ -250,7 +250,7 @@ function Bot({
           {/* Eyes: a soft bloom, then the lit shapes, glancing left and right. */}
           <g>
             <Tf type="translate" values="0 0;0 0;2.6 0;2.6 0;-2.6 0;-2.6 0;0 0" times="0;0.3;0.36;0.55;0.61;0.9;1" dur={6.4} />
-            <ellipse cx="0" cy="-201" rx="26" ry="10" fill={EYE} opacity="0.3" filter={url("blur")} />
+            <ellipse cx="0" cy="-201" rx="34" ry="15" fill={url("bloom")} />
             <g opacity={happy ? 0 : 1} filter={url("glow")}>
               {plain && <An {...plain} />}
               {[-13.5, 13.5].map((x) => (
@@ -347,28 +347,37 @@ function Defs() {
         <stop offset="0.7" stopColor={RING} stopOpacity="0.08" />
         <stop offset="1" stopColor={RING} stopOpacity="0" />
       </radialGradient>
-      <linearGradient id={n("fade")} x1="0" y1="0" x2="0" y2="1">
+      <radialGradient id={n("shade")}>
+        <stop offset="0" stopColor={INK} stopOpacity="0.2" />
+        <stop offset="0.6" stopColor={INK} stopOpacity="0.07" />
+        <stop offset="1" stopColor={INK} stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id={n("pool")}>
+        <stop offset="0" stopColor={RING} stopOpacity="0.6" />
+        <stop offset="1" stopColor={RING} stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id={n("bloom")}>
+        <stop offset="0" stopColor={EYE} stopOpacity="0.45" />
+        <stop offset="1" stopColor={EYE} stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id={n("spill")} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
         <stop offset="1" stopColor="#fff" stopOpacity="0" />
       </linearGradient>
-      <mask id={n("reflect")} maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="480">
-        <rect x="0" y={FLOOR} width="640" height="88" fill={`url(#${n("fade")})`} />
-      </mask>
+      <linearGradient id={n("cone")} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#fff8ec" stopOpacity="0.9" />
+        <stop offset="1" stopColor="#fff8ec" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id={n("side")} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor="#fff" stopOpacity="0.8" />
+        <stop offset="1" stopColor="#fff" stopOpacity="0" />
+      </linearGradient>
       <filter id={n("glow")} x="-80%" y="-80%" width="260%" height="260%">
         <feGaussianBlur stdDeviation="2" result="b" />
         <feMerge>
           <feMergeNode in="b" />
           <feMergeNode in="SourceGraphic" />
         </feMerge>
-      </filter>
-      <filter id={n("blur")} x="-60%" y="-60%" width="220%" height="220%">
-        <feGaussianBlur stdDeviation="5" />
-      </filter>
-      <filter id={n("haze")} x="-40%" y="-40%" width="180%" height="180%">
-        <feGaussianBlur stdDeviation="12" />
-      </filter>
-      <filter id={n("lift")} x="-30%" y="-30%" width="160%" height="170%">
-        <feDropShadow dx="0" dy="8" stdDeviation="9" floodColor={INK} floodOpacity="0.13" />
       </filter>
     </defs>
   )
@@ -423,31 +432,6 @@ function Motes() {
   )
 }
 
-/** A floor reflection of its children, then the children themselves. */
-function Mirror({ children, y = FLOOR + 4 }: { children: ReactNode; y?: number }) {
-  const url = useUrl()
-  return (
-    <>
-      <g mask={url("reflect")} opacity="0.16">
-        <g transform={`translate(0 ${2 * y}) scale(1 -1)`}>{children}</g>
-      </g>
-      {children}
-    </>
-  )
-}
-
-/** Gently pushes the camera in and out over the loop. */
-function Camera({ dur, children }: { dur: number; children: ReactNode }) {
-  return (
-    <g transform="translate(320 250)">
-      <g>
-        <Tf type="scale" values="1;1.03;1" dur={dur} />
-        <g transform="translate(-320 -250)">{children}</g>
-      </g>
-    </g>
-  )
-}
-
 /** A lit pad on the floor, its rings rippling outward. */
 function Platform({ x, y = FLOOR + 2, w = 1 }: { x: number; y?: number; w?: number }) {
   const url = useUrl()
@@ -455,7 +439,8 @@ function Platform({ x, y = FLOOR + 2, w = 1 }: { x: number; y?: number; w?: numb
     <g transform={`translate(${x} ${y}) scale(${w})`}>
       <ellipse rx="80" ry="16" fill={url("plat")} />
       <ellipse rx="58" ry="11.5" fill="none" stroke={RING} strokeOpacity="0.55" strokeWidth="1.4" />
-      <ellipse rx="42" ry="8.4" fill="none" stroke={RING} strokeWidth="2.2" filter={url("glow")} />
+      <ellipse rx="42" ry="8.4" fill="none" stroke={RING} strokeOpacity="0.22" strokeWidth="7" />
+      <ellipse rx="42" ry="8.4" fill="none" stroke={RING} strokeWidth="2.2" />
       {[0, 1.6].map((b) => (
         <ellipse key={b} rx="42" ry="8.4" fill="none" stroke={RING} strokeWidth="1.2" opacity="0">
           <An attr="rx" values="42;100" dur={3.2} begin={b} linear />
@@ -467,12 +452,27 @@ function Platform({ x, y = FLOOR + 2, w = 1 }: { x: number; y?: number; w?: numb
   )
 }
 
+/** A soft shadow under a rounded box, built from faint layers rather than a blur filter. */
+function Shadow({ x, y, w, h, r }: { x: number; y: number; w: number; h: number; r: number }) {
+  return (
+    <g fill={INK}>
+      {[
+        [7, 9, 0.022],
+        [4, 6, 0.03],
+        [1.5, 3, 0.04],
+      ].map(([g, dy, o]) => (
+        <rect key={g} x={x - g} y={y + dy - g} width={w + 2 * g} height={h + 2 * g} rx={r + g} opacity={o} />
+      ))}
+    </g>
+  )
+}
+
 /** A frosted glass card. */
 function Glass({ x, y, w, h, r = 14 }: { x: number; y: number; w: number; h: number; r?: number }) {
-  const url = useUrl()
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={r} fill="#fff" fillOpacity="0.84" filter={url("lift")} />
+      <Shadow x={x} y={y} w={w} h={h} r={r} />
+      <rect x={x} y={y} width={w} height={h} rx={r} fill="#fff" fillOpacity="0.9" />
       <rect x={x} y={y} width={w} height={h} rx={r} fill="none" stroke={G.d500} strokeOpacity="0.12" />
       <path d={`M${x + r} ${y + 1} H${x + w - r}`} stroke="#fff" strokeWidth="1.5" />
     </g>
@@ -658,9 +658,10 @@ function Companion() {
       <Backdrop glow={[470, 250]}>
         {/* An arched window full of daylight, and a plant. */}
         <g>
-          <path d="M56 302 V150 A88 88 0 0 1 232 150 V302 Z" fill={url("sky")} stroke="#fff" strokeWidth="8" filter={url("lift")} />
+          <path d="M56 302 V150 A88 88 0 0 1 232 150 V302 Z" transform="translate(0 7)" fill={INK} opacity="0.05" stroke={INK} strokeWidth="8" strokeOpacity="0.05" />
+          <path d="M56 302 V150 A88 88 0 0 1 232 150 V302 Z" fill={url("sky")} stroke="#fff" strokeWidth="8" />
           <path d="M144 62 V302 M56 196 H232" stroke="#fff" strokeWidth="5" />
-          <path d="M70 302 L218 302 L300 392 L-10 392 Z" fill="#fff" opacity="0.5" filter={url("blur")} />
+          <path d="M70 302 L218 302 L300 392 L-10 392 Z" fill={url("spill")} opacity="0.6" />
         </g>
         <g transform="translate(596 392)">
           <path d="M-18 0 L-22 -40 H22 L18 0 Z" fill="#fff" stroke={G.d100} />
@@ -709,11 +710,11 @@ function Companion() {
 
       {/* The robot on its pad, holding up a call with her family. */}
       <Platform x={492} w={0.82} />
-      <Mirror>
+      <g>
         <g transform="translate(492 392) scale(0.78)">
           <Bot armL={{ swing: lift, bend: open, hold: call }} happy={happy} tilt={track(D, [[0, 0], [0.2, -6], [0.5, -2], [0.75, -7], [1, 0]])} core={<HeartCore />} />
         </g>
-      </Mirror>
+      </g>
       <Motes />
     </g>
   )
@@ -752,8 +753,8 @@ function Arrival() {
           <path d="M372 106 Q396 74 420 106 Z" fill="#fff" stroke={G.d200} />
           <g opacity="0">
             <An {...lights} />
-            <ellipse cx="396" cy="108" rx="20" ry="5" fill="#fff" filter={url("glow")} />
-            <path d="M376 106 L322 300 H470 L416 106 Z" fill="#fff8ec" opacity="0.6" filter={url("haze")} />
+            <ellipse cx="396" cy="108" rx="20" ry="5" fill="#fff" />
+            <path d="M376 106 L322 300 H470 L416 106 Z" fill={url("cone")} opacity="0.45" />
           </g>
         </g>
       </Backdrop>
@@ -781,12 +782,13 @@ function Arrival() {
 
       {/* The front door, and the daylight pouring through it. */}
       <g>
-        <rect x="50" y="186" width="120" height="206" rx="4" fill="#fff" stroke={G.d200} strokeWidth="1.5" filter={url("lift")} />
+        <Shadow x={50} y={186} w={120} h={206} r={4} />
+        <rect x="50" y="186" width="120" height="206" rx="4" fill="#fff" stroke={G.d200} strokeWidth="1.5" />
         <rect x="58" y="194" width="104" height="198" fill={url("door")} />
         <g opacity="0">
           <An {...win(D, 0.02, 0.97, 1, 0.06)} />
-          <path d="M58 392 L162 392 L360 480 L-80 480 Z" fill="#fff" opacity="0.9" filter={url("blur")} />
-          <path d="M162 194 L400 240 L400 392 L162 392 Z" fill="#fff" opacity="0.35" filter={url("haze")} />
+          <path d="M58 392 L162 392 L360 480 L-80 480 Z" fill={url("spill")} />
+          <path d="M162 194 L400 240 L400 392 L162 392 Z" fill={url("side")} opacity="0.45" />
         </g>
         <g transform="translate(58 194)">
           <g>
@@ -822,7 +824,7 @@ function Arrival() {
       {/* The robot steps in, walks to the middle, maps the room, and waves. */}
       <g opacity="1">
         <An values="0;0;1;1;0;0" times="0;0.05;0.1;0.9;0.95;1" dur={D} />
-        <Mirror>
+        <g>
           <g transform="translate(292 392)">
             <Tf type="translate" {...track(D, [[0, "110 392"], [0.1, "110 392"], [0.4, "292 392"], [0.95, "292 392"], [1, "110 392"]], true)} />
             <g transform="scale(0.78)">
@@ -839,7 +841,7 @@ function Arrival() {
               />
             </g>
           </g>
-        </Mirror>
+        </g>
       </g>
 
       {/* Once it knows where everything is, a floor plan. */}
@@ -881,7 +883,8 @@ function Care() {
 
   const tablet = (
     <g transform="translate(-2 -6)">
-      <rect x="0" y="-70" width="96" height="68" rx="11" fill="#fff" fillOpacity="0.92" stroke={G.d200} filter={url("lift")} />
+      <Shadow x={0} y={-70} w={96} h={68} r={11} />
+      <rect x="0" y="-70" width="96" height="68" rx="11" fill="#fff" fillOpacity="0.95" stroke={G.d200} />
       <g transform="translate(20 -48)">
         <g>
           <Tf type="scale" values="1;1.28;1;1.12;1" dur={1.1} />
@@ -902,11 +905,12 @@ function Care() {
     <g>
       <Backdrop glow={[330, 230]}>
         <g>
-          <rect x="54" y="84" width="150" height="150" rx="10" fill={url("sky")} stroke="#fff" strokeWidth="7" filter={url("lift")} />
+          <Shadow x={50} y={80} w={158} h={158} r={13} />
+          <rect x="54" y="84" width="150" height="150" rx="10" fill={url("sky")} stroke="#fff" strokeWidth="7" />
           {[0, 1, 2, 3, 4, 5].map((k) => (
             <path key={k} d={`M60 ${100 + k * 22} H198`} stroke="#fff" strokeWidth="3" />
           ))}
-          <path d="M70 236 L200 236 L260 392 L20 392 Z" fill="#fff" opacity="0.45" filter={url("blur")} />
+          <path d="M70 236 L200 236 L260 392 L20 392 Z" fill={url("spill")} opacity="0.55" />
         </g>
         {/* A side table with water and a pill cup. */}
         <g>
@@ -948,7 +952,7 @@ function Care() {
 
       {/* The robot, showing her vitals on a glass tablet. */}
       <Platform x={230} w={0.8} />
-      <Mirror>
+      <g>
         <g transform="translate(230 392) scale(0.84)">
           <Bot
             core={<HeartCore />}
@@ -957,7 +961,7 @@ function Care() {
             armR={{ swing: raise, bend: fold, hold: tablet }}
           />
         </g>
-      </Mirror>
+      </g>
 
       {/* The scan: a soft fan from the robot's eyes over the patient. */}
       <g opacity="0">
@@ -1047,8 +1051,8 @@ function Service() {
             <g key={x}>
               <path d={`M${x} 0 V70`} stroke={G.d300} strokeWidth="1.5" />
               <path d={`M${x - 26} 98 Q${x} 58 ${x + 26} 98 Z`} fill="#fff" stroke={G.d200} />
-              <path d={`M${x - 22} 98 L${x - 78} 300 H${x + 78} L${x + 22} 98 Z`} fill="#fff8ec" opacity="0.5" filter={url("haze")} />
-              <ellipse cx={x} cy="99" rx="14" ry="4" fill="#fff" filter={url("glow")} />
+              <path d={`M${x - 22} 98 L${x - 78} 300 H${x + 78} L${x + 22} 98 Z`} fill={url("cone")} opacity="0.55" />
+              <ellipse cx={x} cy="99" rx="14" ry="4" fill="#fff" />
             </g>
           ))}
         </g>
@@ -1104,7 +1108,7 @@ function Service() {
       {/* The route to the table, lit on the floor. */}
       <g opacity="0">
         <An {...win(D, 0.1, 0.42)} />
-        <path d={path} stroke={RING} strokeWidth="8" strokeOpacity="0.18" fill="none" filter={url("blur")} />
+        <path d={path} stroke={RING} strokeWidth="12" strokeOpacity="0.1" fill="none" strokeLinecap="round" />
         <path d={path} stroke={RING} strokeWidth="2.4" fill="none" strokeDasharray="10 8" strokeLinecap="round">
           <An attr="stroke-dashoffset" values="0;-36" dur={0.6} linear />
         </path>
@@ -1131,7 +1135,7 @@ function Service() {
       </Appear>
 
       {/* The robot follows the route in with the dish, lifts the cover, and glides out. */}
-      <Mirror>
+      <g>
         <g transform="translate(430 396)">
           <Tf type="translate" {...track(D, [[0, "740 396"], [0.12, "740 396"], [0.36, "430 396"], [0.74, "430 396"], [0.96, "740 396"], [1, "740 396"]])} />
           <g transform="scale(0.84)">
@@ -1169,7 +1173,7 @@ function Service() {
             />
           </g>
         </g>
-      </Mirror>
+      </g>
       <Motes />
     </g>
   )
@@ -1177,14 +1181,14 @@ function Service() {
 
 /** Glass status capsules along the bottom, each shown while its step is happening. */
 function Status({ items }: { items: [string, Loop][] }) {
-  const url = useUrl()
   const still = useContext(Still)
   return (
     <g>
       {items.map(([text, on], k) => (
         <g key={text} opacity={still && k === items.length - 1 ? 1 : 0}>
           <An {...on} />
-          <rect x="44" y="404" width={text.length * 7.1 + 50} height="34" rx="17" fill="#fff" fillOpacity="0.9" filter={url("lift")} />
+          <Shadow x={44} y={404} w={text.length * 7.1 + 50} h={34} r={17} />
+          <rect x="44" y="404" width={text.length * 7.1 + 50} height="34" rx="17" fill="#fff" fillOpacity="0.94" />
           <Check x={63} y={421} r={9} />
           <text x="80" y="425.6" fontSize="12.5" fontWeight="600" fill={INK}>
             {text}
@@ -1238,7 +1242,6 @@ export function RobotScene({ index, className, playing = true, epoch = 0 }: { in
   const still = !!useReducedMotion()
   const ref = useRef<SVGSVGElement>(null)
   const { Scene, status } = CUTS[index % CUTS.length]
-  const { dur } = SCENES[index % SCENES.length]
 
   useEffect(() => {
     if (!still) ref.current?.setCurrentTime(0)
@@ -1256,9 +1259,7 @@ export function RobotScene({ index, className, playing = true, epoch = 0 }: { in
       <Ids.Provider value={id}>
         <Still.Provider value={still}>
           <Defs />
-          <Camera dur={dur}>
-            <Scene />
-          </Camera>
+          <Scene />
           <Status items={status} />
         </Still.Provider>
       </Ids.Provider>
