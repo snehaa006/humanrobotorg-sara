@@ -2,6 +2,7 @@ import { motion, useMotionValue, useReducedMotion, useSpring, type Variants } fr
 import { useId, useState, type PointerEvent, type ReactNode } from "react"
 import { EASE, Stagger, StaggerItem } from "@/components/site/motion"
 import { cn } from "@/lib/utils"
+import { G } from "./palette"
 
 /*
   The three layers as an isometric scene, in the site's greens only. Each layer
@@ -142,20 +143,6 @@ const GRID_LINES = (() => {
 
 const PERIOD = 6.6 // seconds for one light to cross the scene; three run at once
 const LIGHTS = 3
-
-/** The site's greens, from ink to the palest tint: the scene uses nothing else. */
-const G = {
-  d900: "#13201f",
-  d800: "#1d3a38",
-  d700: "#24504c",
-  d600: "#2f6d68",
-  d500: "#3b8c84",
-  d400: "#58a6a6",
-  d300: "#8cc2bd",
-  d200: "#bcdad6",
-  d100: "#dcebe8",
-  d50: "#f3f8f7",
-}
 
 const LOOKS = [
   { tag: "L_01 // BUYERS", lane: "BUYERS" },

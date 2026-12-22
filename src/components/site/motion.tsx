@@ -1,4 +1,4 @@
-import { animate, motion, useInView, useReducedMotion, type Variants } from "motion/react"
+import { animate, motion, useInView, useReducedMotion, useScroll, useTransform, type MotionValue, type Variants } from "motion/react"
 import { useEffect, useRef, useState, type ComponentProps, type PointerEvent, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
@@ -71,7 +71,7 @@ export function StaggerItem({ as = "div", className, children, ...rest }: Reveal
   )
 }
 
-/** Headline that rises in word by word on load. Screen readers get the plain text. */
+/** Headline that rises in word by word on load, or when it scrolls into view. Screen readers get the plain text. */
 export function SplitWords({
   text,
   className,
@@ -79,6 +79,7 @@ export function SplitWords({
   stagger = 0.06,
   as = "h1",
   id,
+  onView = false,
 }: {
   text: string
   className?: string
@@ -86,6 +87,7 @@ export function SplitWords({
   stagger?: number
   as?: "h1" | "h2"
   id?: string
+  onView?: boolean
 }) {
   const Comp = motion[as]
   const words = text.split(" ")
@@ -95,7 +97,7 @@ export function SplitWords({
       aria-label={text}
       className={className}
       initial="hidden"
-      animate="show"
+      {...(onView ? { whileInView: "show", viewport: VIEWPORT } : { animate: "show" })}
       variants={{ hidden: {}, show: { transition: { staggerChildren: stagger, delayChildren: delay } } }}
     >
       {words.map((w, i) => (
@@ -114,6 +116,38 @@ export function SplitWords({
       ))}
     </Comp>
   )
+}
+
+/**
+  A paragraph that brightens word by word as it scrolls up the screen, so it
+  reads in as you read it. Screen readers get the plain text.
+*/
+export function ScrollWords({ text, className, dim = 0.16 }: { text: string; className?: string; dim?: number }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.88", "end 0.5"] })
+  const words = text.split(" ")
+  return (
+    <p ref={ref} className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {reduce
+          ? text
+          : words.map((w, i) => (
+              <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} dim={dim}>
+                {w}
+                {i < words.length - 1 ? " " : ""}
+              </Word>
+            ))}
+      </span>
+    </p>
+  )
+}
+
+function Word({ progress, range, dim, children }: { progress: MotionValue<number>; range: [number, number]; dim: number; children: ReactNode }) {
+  const opacity = useTransform(progress, range, [dim, 1])
+  const y = useTransform(progress, range, [6, 0])
+  return <motion.span style={{ opacity, y, display: "inline-block", whiteSpace: "pre" }}>{children}</motion.span>
 }
 
 /** Counts up to the number at the start of `value` ("600+", "3 regions") when it scrolls into view. */

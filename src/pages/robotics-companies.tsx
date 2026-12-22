@@ -5,7 +5,8 @@ import { Link } from "react-router"
 import { CtaBand } from "@/components/site/cta-band"
 import { FaqList } from "@/components/site/faq"
 import { LayerFlow } from "@/components/site/layer-flow"
-import { Arrow, EASE, GridPanel, Reveal, SplitWords, Stagger, StaggerItem } from "@/components/site/motion"
+import { Arrow, EASE, GridPanel, Reveal, ScrollWords, SplitWords, Stagger, StaggerItem } from "@/components/site/motion"
+import { UseCaseStack } from "@/components/site/use-case-stack"
 import { layers, studyFaq } from "@/data/faq"
 import { deliverables, studies } from "@/data/studies"
 import { usePageMeta } from "@/lib/seo"
@@ -22,10 +23,13 @@ const problems = [
 ]
 
 const useCases = [
-  "Companion & social robots",
-  "Humanoids entering homes and workplaces",
-  "Care & healthcare robots",
-  "Hospitality & service robots",
+  { title: "Companion & social robots", text: "Robots people talk to, spend time with and come back to." },
+  { title: "Humanoids entering homes and workplaces", text: "Robots stepping into the rooms people already live and work in." },
+  {
+    title: "Care & healthcare robots",
+    text: "Robots at the bedside, working with patients, residents and the staff who look after them.",
+  },
+  { title: "Hospitality & service robots", text: "Robots that greet, serve and look after guests." },
 ]
 
 const deliverableIcons = [FileText, ListChecks, Share, Users]
@@ -258,38 +262,45 @@ export default function RoboticsCompanies() {
       <section aria-labelledby="usecases-title" className="border-t border-rule bg-white">
         <div className="container-ihr py-12 md:py-[72px]">
           <Head eyebrow="Who it’s for" title="Built for robots that live and work with people." id="usecases-title" />
-          <Stagger as="ul" className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
-            {useCases.map((u, i) => (
-              <StaggerItem
-                as="li"
-                key={u}
-                className="card-lift flex min-h-[150px] flex-col justify-between rounded-soft bg-paper p-[26px]"
-              >
-                <p className="eyebrow m-0 text-teal-text">{String(i + 1).padStart(2, "0")}</p>
-                <p className="m-0 text-[19px] leading-[1.2] font-semibold">{u}</p>
-              </StaggerItem>
-            ))}
-          </Stagger>
+          <UseCaseStack items={useCases} />
         </div>
       </section>
 
       <GridPanel as="section" aria-labelledby="data-title">
         <div className="container-ihr relative grid items-center gap-8 py-12 md:grid-cols-2 md:gap-14 md:py-16">
-          <Reveal>
-            <p className="eyebrow m-0 mb-3.5 text-teal-light">Your data stays yours</p>
-            <h2 id="data-title" className="m-0 text-[30px] leading-[1.05] font-semibold tracking-[-0.02em] md:text-[38px]">
-              Your findings stay yours.
-            </h2>
-          </Reveal>
-          <Reveal delay={0.12} className="flex flex-col gap-4">
-            <p className="m-0 text-[17px] leading-[1.5] text-paper">
-              Your product details, study findings and participants’ personal data never leave your engagement. We only learn
-              from anonymised, aggregated patterns across studies.
-            </p>
-            <p className="m-0 border-t border-[rgba(242,242,242,.14)] pt-4 text-[14px] leading-[1.55] text-dark-text">
-              We’re researchers, not certifiers. We tell you what people think — we don’t issue safety verdicts.
-            </p>
-          </Reveal>
+          <div>
+            <Reveal>
+              <p className="eyebrow m-0 mb-3.5 text-teal-light">Your data stays yours</p>
+            </Reveal>
+            <SplitWords
+              as="h2"
+              id="data-title"
+              onView
+              delay={0.1}
+              stagger={0.09}
+              text="Your findings stay yours."
+              className="m-0 text-[30px] leading-[1.05] font-semibold tracking-[-0.02em] md:text-[38px]"
+            />
+          </div>
+          <div className="flex flex-col gap-4">
+            <ScrollWords
+              className="m-0 text-[17px] leading-[1.5] text-paper"
+              text="Your product details, study findings and participants’ personal data never leave your engagement. We only learn from anonymised, aggregated patterns across studies."
+            />
+            <motion.span
+              aria-hidden="true"
+              className="block h-px origin-left bg-[rgba(242,242,242,.14)]"
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+              transition={{ duration: 1.1, ease: EASE, delay: 0.2 }}
+            />
+            <Reveal delay={0.5} y={10}>
+              <p className="m-0 text-[14px] leading-[1.55] text-dark-text">
+                We’re researchers, not certifiers. We tell you what people think — we don’t issue safety verdicts.
+              </p>
+            </Reveal>
+          </div>
         </div>
       </GridPanel>
 
