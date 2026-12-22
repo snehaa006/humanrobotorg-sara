@@ -10,7 +10,6 @@ import { ELBOW, PART, type Box } from "@/components/site/hero-geometry"
 */
 
 const EYE = "#8ff5e6"
-const SEAM = "#5f9f97"
 
 function Part({ box, children }: { box: Box; children: ReactNode }) {
   const [x0, y0, x1, y1] = box
@@ -61,34 +60,35 @@ export function FigureDefs() {
         </linearGradient>
 
         {/* The robot */}
-        <linearGradient id="hh-shell" {...user} x1="2100" y1="760" x2="2640" y2="1600">
-          <stop offset="0" stopColor="#d6eeea" />
-          <stop offset=".5" stopColor="#a3d3cc" />
-          <stop offset="1" stopColor="#76b4ab" />
+        <linearGradient id="hh-shell" {...user} x1="2120" y1="760" x2="2640" y2="1600">
+          <stop offset="0" stopColor="#f6fbfa" />
+          <stop offset=".5" stopColor="#d6ebe7" />
+          <stop offset="1" stopColor="#a9d1ca" />
         </linearGradient>
         <linearGradient id="hh-plate" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f2faf8" />
-          <stop offset="1" stopColor="#b5dcd6" />
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".6" stopColor="#e2f1ee" />
+          <stop offset="1" stopColor="#b9dcd6" />
         </linearGradient>
         <linearGradient id="hh-limb" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#e2f3f0" />
-          <stop offset=".5" stopColor="#abd7d0" />
-          <stop offset="1" stopColor="#7cb9b0" />
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".45" stopColor="#dcefeb" />
+          <stop offset="1" stopColor="#9fcac3" />
         </linearGradient>
         <linearGradient id="hh-limb-v" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#e2f3f0" />
-          <stop offset=".55" stopColor="#a6d4cd" />
-          <stop offset="1" stopColor="#78b6ad" />
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".55" stopColor="#d8ede9" />
+          <stop offset="1" stopColor="#9cc8c1" />
         </linearGradient>
         <linearGradient id="hh-joint" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#4f8f88" />
-          <stop offset="1" stopColor="#2a5d58" />
+          <stop offset="0" stopColor="#33605b" />
+          <stop offset="1" stopColor="#0f2422" />
         </linearGradient>
-        <linearGradient id="hh-visor" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3d7d76" />
-          <stop offset=".55" stopColor="#1c4844" />
-          <stop offset="1" stopColor="#10302d" />
-        </linearGradient>
+        <radialGradient id="hh-ball" cx=".38" cy=".32" r=".75">
+          <stop offset="0" stopColor="#4f827c" />
+          <stop offset=".45" stopColor="#1d3c39" />
+          <stop offset="1" stopColor="#0b1b19" />
+        </radialGradient>
         <radialGradient id="hh-bloom">
           <stop offset="0" stopColor={EYE} stopOpacity=".75" />
           <stop offset="1" stopColor={EYE} stopOpacity="0" />
@@ -210,86 +210,108 @@ export function ManHand() {
 
 /* ---------- The robot ---------- */
 
-const HELMET =
-  "M2340 252 C2462 252 2550 336 2552 452 C2554 540 2518 606 2458 640 C2432 700 2378 740 2302 744 L2190 744 C2134 742 2104 712 2106 668 C2110 590 2098 510 2108 432 C2124 326 2216 252 2340 252 Z"
-const VISOR =
-  "M2120 430 C2136 342 2206 298 2300 296 C2328 372 2340 460 2338 548 C2336 626 2324 690 2308 732 L2192 736 C2146 734 2122 706 2124 664 C2128 590 2114 506 2120 430 Z"
-const TORSO =
-  "M2186 842 C2126 870 2104 940 2102 1024 C2100 1120 2118 1226 2148 1330 C2162 1402 2154 1480 2146 1560 L2138 1786 L2590 1786 C2586 1650 2578 1520 2566 1420 C2586 1300 2624 1180 2632 1060 C2640 960 2610 880 2540 846 C2440 806 2296 806 2186 842 Z"
+/** The back of the head: a smooth white dome. */
+const CRANIUM =
+  "M2330 262 C2450 250 2552 322 2564 442 C2574 542 2532 622 2452 662 C2402 686 2332 692 2282 682 L2252 470 C2242 380 2262 290 2330 262 Z"
+/** The face: a white mask in profile, brow, nose and chin. */
+const FACE_MASK =
+  "M2330 262 C2260 272 2200 320 2176 390 C2168 414 2160 430 2150 444 L2148 470 C2142 490 2128 510 2116 530 C2110 542 2116 552 2128 556 L2140 560 C2136 580 2140 600 2150 616 C2160 640 2180 660 2210 672 L2282 684 L2298 620 C2272 560 2264 480 2274 400 C2282 340 2302 290 2330 262 Z"
+/** A white chest plate over a dark frame. */
+const CHEST =
+  "M2190 846 C2290 822 2420 824 2520 852 C2560 900 2566 980 2556 1060 C2546 1140 2510 1200 2460 1226 C2380 1250 2250 1252 2170 1230 C2130 1160 2110 1060 2118 980 C2124 920 2148 870 2190 846 Z"
+
+/** A soft glow behind a light. */
+function Glow({ x, y, r }: { x: number; y: number; r: number }) {
+  return <circle cx={x} cy={y} r={r} fill="url(#hh-bloom)" />
+}
 
 export function RobotBody() {
   return (
     <Part box={PART.robotBody}>
-      <g>
-        {/* The reaching arm's upper half, from behind the chest to the elbow. */}
-        <path d="M2150 960 L2268 1010 L2088 1352 C2068 1376 2014 1378 1996 1344 Z" fill="url(#hh-limb-v)" />
-        <path d="M2190 1000 L2040 1300" stroke={EYE} strokeWidth="5" strokeLinecap="round" opacity=".7" />
+      {/* The reaching arm's upper half, from behind the chest to the elbow. */}
+      <path d="M2150 960 L2268 1010 L2088 1352 C2068 1376 2014 1378 1996 1344 Z" fill="url(#hh-limb-v)" />
+      <path d="M2236 1000 L2100 1260" stroke="#16302d" strokeWidth="10" strokeLinecap="round" opacity=".55" />
 
-        {/* Neck. */}
-        <rect x="2232" y="720" width="108" height="140" rx="18" fill="url(#hh-joint)" />
-        {[752, 786, 820].map((y) => (
-          <rect key={y} x="2222" y={y} width="128" height="16" rx="8" fill="#76b0a8" />
-        ))}
+      {/* Neck: a dark core with exposed pistons. */}
+      <path d="M2262 680 L2354 680 L2366 872 L2246 872 Z" fill="url(#hh-joint)" />
+      <path d="M2276 700 L2262 862 M2312 690 L2306 866 M2346 700 L2354 862" stroke="#3f6f69" strokeWidth="11" strokeLinecap="round" />
+      <Glow x={2306} y={786} r={22} />
+      <circle cx="2306" cy="786" r="7" fill={EYE} />
 
-        {/* Torso: a chest plate with a light at its heart, a plated belly, a waist joint. */}
-        <path d={TORSO} fill="url(#hh-shell)" />
-        <path d="M2196 870 C2290 846 2400 848 2470 876 C2480 980 2460 1080 2420 1150 C2330 1190 2220 1196 2128 1180 C2110 1080 2116 960 2196 870 Z" fill="url(#hh-plate)" />
-        <path d="M2196 870 C2290 846 2400 848 2470 876 C2480 980 2460 1080 2420 1150 C2330 1190 2220 1196 2128 1180" stroke={SEAM} strokeWidth="4" fill="none" opacity=".5" />
-        <path d="M2150 930 C2128 1000 2124 1080 2130 1150" stroke="#fff" strokeWidth="12" fill="none" strokeLinecap="round" opacity=".7" />
-        <circle cx="2214" cy="1004" r="76" fill="url(#hh-bloom)" />
-        <circle cx="2214" cy="1004" r="32" fill="url(#hh-joint)" />
-        <circle cx="2214" cy="1004" r="16" fill={EYE} />
-        {[1236, 1316, 1396].map((y, i) => (
-          <path
-            key={y}
-            d={`M${2150 + i * 4} ${y} C2250 ${y + 22} 2420 ${y + 22} ${2540 - i * 6} ${y - 6} L${2536 - i * 6} ${y + 58} C2420 ${y + 80} 2250 ${y + 80} ${2154 + i * 4} ${y + 58} Z`}
-            fill="url(#hh-plate)"
-            opacity=".55"
-          />
-        ))}
-        <path d="M2148 1480 C2280 1510 2440 1510 2570 1470 L2572 1530 C2440 1570 2280 1570 2146 1540 Z" fill="url(#hh-joint)" opacity=".85" />
-        <path d="M2190 1506 L2530 1500" stroke={EYE} strokeWidth="5" strokeLinecap="round" opacity=".6" />
+      {/* Torso: a dark frame, a white chest plate, a dark segmented waist, white hips. */}
+      <path d="M2160 832 C2260 800 2430 800 2570 842 L2590 920 L2150 920 Z" fill="url(#hh-joint)" />
+      <path d="M2160 1240 L2200 1236 L2210 1496 L2168 1496 C2158 1400 2154 1320 2160 1240 Z" fill="url(#hh-plate)" />
+      <path d="M2196 1226 C2290 1256 2420 1256 2484 1232 C2470 1320 2456 1400 2452 1490 C2380 1508 2290 1508 2226 1494 C2222 1400 2210 1310 2196 1226 Z" fill="url(#hh-joint)" />
+      {[1300, 1370, 1440].map((y) => (
+        <path key={y} d={`M${2212 + (y - 1300) / 6} ${y} C2290 ${y + 16} 2400 ${y + 16} ${2470 - (y - 1300) / 6} ${y - 4}`} stroke="#45756f" strokeWidth="6" fill="none" />
+      ))}
+      <path d="M2168 1484 C2280 1512 2424 1512 2506 1484 L2528 1786 L2156 1786 Z" fill="url(#hh-shell)" />
+      <path d="M2188 1530 C2290 1552 2410 1552 2500 1530" stroke="#8fc0b8" strokeWidth="5" fill="none" opacity=".7" />
+      <path d={CHEST} fill="url(#hh-plate)" />
+      <path d="M2334 838 C2344 960 2334 1100 2304 1244" stroke="#9cc8c1" strokeWidth="5" fill="none" />
+      <path d="M2150 950 C2142 1040 2148 1130 2172 1200" stroke="#fff" strokeWidth="12" fill="none" strokeLinecap="round" />
+      {/* A light strip at the collar, and two lights on its side. */}
+      <path d="M2206 884 C2246 868 2296 862 2350 864" stroke={EYE} strokeWidth="18" strokeLinecap="round" fill="none" filter="url(#hh-soft)" opacity=".8" />
+      <path d="M2206 884 C2246 868 2296 862 2350 864" stroke={EYE} strokeWidth="7" strokeLinecap="round" fill="none" />
+      {[2418, 2452].map((x) => (
+        <rect key={x} x={x} y="1134" width="20" height="38" rx="10" fill="none" stroke={EYE} strokeWidth="6" />
+      ))}
 
-        {/* Shoulder and the arm hanging on the near side. */}
-        <path d="M2470 1000 C2510 990 2560 1000 2590 1020 L2650 1390 C2610 1416 2560 1416 2526 1396 Z" fill="url(#hh-limb-v)" />
-        <path d="M2560 1040 L2612 1370" stroke="#fff" strokeWidth="9" strokeLinecap="round" opacity=".55" />
-        <circle cx="2600" cy="1440" r="64" fill="url(#hh-joint)" />
-        <circle cx="2600" cy="1440" r="34" fill="none" stroke={EYE} strokeWidth="5" opacity=".75" />
-        <path d="M2546 1480 C2586 1500 2640 1500 2668 1484 L2690 1786 L2564 1786 Z" fill="url(#hh-limb-v)" />
-        <circle cx="2512" cy="960" r="116" fill="url(#hh-plate)" />
-        <circle cx="2512" cy="960" r="116" fill="none" stroke={SEAM} strokeWidth="4" opacity=".4" />
-        <circle cx="2512" cy="960" r="62" fill="none" stroke={SEAM} strokeWidth="4" opacity=".35" />
-        <path d="M2424 902 C2448 864 2490 846 2534 848" stroke="#fff" strokeWidth="12" fill="none" strokeLinecap="round" opacity=".85" />
+      {/* The near arm: a glossy black shoulder ball under a white plate edged with light, a glowing panel on the upper arm. */}
+      <path d="M2470 1030 C2510 1010 2570 1014 2602 1040 L2632 1392 C2602 1416 2542 1416 2510 1398 Z" fill="url(#hh-limb-v)" />
+      <Glow x={2556} y={1186} r={80} />
+      <rect x="2528" y="1128" width="54" height="112" rx="22" fill={EYE} opacity=".9" />
+      <rect x="2540" y="1142" width="18" height="70" rx="9" fill="#fff" opacity=".6" />
+      <path d="M2512 1362 L2630 1362" stroke="#16302d" strokeWidth="10" opacity=".6" />
+      <circle cx="2576" cy="1444" r="62" fill="url(#hh-ball)" />
+      <circle cx="2556" cy="1426" r="14" fill="#fff" opacity=".25" />
+      <path d="M2526 1484 C2566 1504 2622 1504 2652 1488 L2672 1786 L2546 1786 Z" fill="url(#hh-limb-v)" />
+      <circle cx="2522" cy="962" r="98" fill="url(#hh-ball)" />
+      <ellipse cx="2490" cy="924" rx="30" ry="18" fill="#fff" opacity=".3" />
+      <path d="M2436 912 C2468 856 2540 840 2604 872 C2644 900 2656 952 2644 1000 L2602 990 C2592 948 2562 918 2522 912 C2490 908 2462 916 2440 936 Z" fill="url(#hh-plate)" />
+      <path d="M2452 926 C2494 898 2566 902 2612 958" stroke={EYE} strokeWidth="8" strokeDasharray="16 12" strokeLinecap="round" fill="none" />
 
-        {/* Head: a glossy helmet, a dark glass face with a lit eye band, an ear disc. */}
-        <path d={HELMET} fill="url(#hh-shell)" />
-        <path d={VISOR} fill="url(#hh-visor)" />
-        <path d="M2300 296 C2328 372 2340 460 2338 548 C2336 626 2324 690 2308 732" stroke="#d7efeb" strokeWidth="6" fill="none" opacity=".85" />
-        <path d="M2146 392 C2168 346 2208 318 2262 306" stroke="#fff" strokeWidth="9" fill="none" strokeLinecap="round" opacity=".35" />
-        <ellipse cx="2222" cy="476" rx="118" ry="38" fill="url(#hh-bloom)" />
-        <path d="M2150 484 L2296 472" stroke={EYE} strokeWidth="26" strokeLinecap="round" filter="url(#hh-soft)" opacity=".9" />
-        <path d="M2150 484 L2296 472" stroke={EYE} strokeWidth="14" strokeLinecap="round" />
-        <path d="M2250 286 C2312 262 2402 264 2470 300" stroke="#fff" strokeWidth="12" fill="none" strokeLinecap="round" opacity=".75" />
-        <path d="M2356 262 C2384 340 2392 440 2384 540" stroke={SEAM} strokeWidth="4" fill="none" opacity=".4" />
-        <circle cx="2462" cy="474" r="92" fill="url(#hh-plate)" />
-        <circle cx="2462" cy="474" r="64" fill="url(#hh-joint)" />
-        <circle cx="2462" cy="474" r="42" fill="none" stroke={EYE} strokeWidth="6" opacity=".85" />
-        <circle cx="2462" cy="474" r="18" fill="#1d4541" />
+      {/* Head, tipped a little toward the man. */}
+      <g transform="rotate(-7 2310 700)">
+        <path d={CRANIUM} fill="url(#hh-shell)" />
+        <path d="M2300 282 C2370 262 2452 274 2514 322" stroke="#fff" strokeWidth="12" fill="none" strokeLinecap="round" />
+        <path d="M2300 640 C2360 662 2440 652 2500 602" stroke="#9cc8c1" strokeWidth="5" fill="none" />
+        <rect x="2400" y="296" width="44" height="14" rx="7" fill={EYE} transform="rotate(18 2422 303)" />
+        {/* The ear: rings around a glowing core. */}
+        <circle cx="2432" cy="472" r="118" fill="url(#hh-ball)" />
+        <circle cx="2432" cy="472" r="100" fill="url(#hh-plate)" />
+        <circle cx="2432" cy="472" r="78" fill="url(#hh-ball)" />
+        <Glow x={2432} y={472} r={90} />
+        <circle cx="2432" cy="472" r="50" fill="none" stroke={EYE} strokeWidth="9" />
+        <circle cx="2432" cy="472" r="28" fill="#0b1b19" />
+        <circle cx="2420" cy="460" r="8" fill="#fff" opacity=".35" />
+        {/* The face mask, its eye a glowing point in a dark slit. */}
+        <path d={FACE_MASK} fill="url(#hh-plate)" stroke="#a9d1ca" strokeWidth="4" />
+        <path d="M2140 560 C2136 580 2140 600 2150 616 C2160 640 2180 660 2210 672 L2282 684 L2296 622 C2256 612 2196 592 2140 560 Z" fill="#bfdfd9" opacity=".7" />
+        <path d="M2184 498 C2206 540 2240 572 2292 592" stroke="#b5d8d2" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path d="M2146 602 L2192 606" stroke="#16302d" strokeWidth="5" strokeLinecap="round" opacity=".55" />
+        <path d="M2330 262 C2302 290 2282 340 2274 400 C2264 480 2272 560 2298 620" stroke="#16302d" strokeWidth="7" fill="none" />
+        <path d="M2210 672 C2240 700 2290 712 2334 700 L2344 662 L2282 684 Z" fill="url(#hh-joint)" />
+        <path d="M2150 444 L2240 452 L2236 480 L2146 472 Z" fill="url(#hh-joint)" />
+        <Glow x={2176} y={463} r={34} />
+        <circle cx="2176" cy="463" r="8" fill={EYE} />
+        <path d="M2186 352 C2206 318 2242 294 2286 282" stroke="#fff" strokeWidth="9" fill="none" strokeLinecap="round" />
+        <path d="M2128 556 L2176 560" stroke="#9cc8c1" strokeWidth="4" />
       </g>
     </Part>
   )
 }
 
-/** The robot's forearm, from the elbow to the wrist; it turns about the elbow. */
+/** The robot's forearm: a smooth white sleeve from a dark elbow joint; it turns about the elbow. */
 export function RobotArm() {
   return (
     <Part box={PART.robotArm}>
       <path d="M2030 1268 C1940 1270 1860 1276 1780 1282 C1768 1300 1766 1366 1776 1380 C1860 1382 1940 1384 2030 1372 Z" fill="url(#hh-limb)" />
-      <path d="M1990 1300 L1810 1306" stroke={EYE} strokeWidth="6" strokeLinecap="round" opacity=".8" />
-      <path d="M1900 1276 L1900 1378" stroke={SEAM} strokeWidth="4" opacity=".55" />
-      <path d="M2000 1278 C1940 1280 1880 1283 1800 1288" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" opacity=".65" />
-      <circle cx={ELBOW.robot[0]} cy={ELBOW.robot[1]} r="58" fill="url(#hh-joint)" />
-      <circle cx={ELBOW.robot[0]} cy={ELBOW.robot[1]} r="30" fill="none" stroke={EYE} strokeWidth="5" opacity=".75" />
+      <path d="M2000 1282 C1940 1284 1880 1287 1800 1292" stroke="#fff" strokeWidth="9" fill="none" strokeLinecap="round" />
+      <path d="M1830 1282 L1830 1380" stroke="#16302d" strokeWidth="8" opacity=".5" />
+      <circle cx={ELBOW.robot[0]} cy={ELBOW.robot[1]} r="58" fill="url(#hh-ball)" />
+      <circle cx={ELBOW.robot[0] - 16} cy={ELBOW.robot[1] - 18} r="12" fill="#fff" opacity=".25" />
+      <circle cx={ELBOW.robot[0] + 22} cy={ELBOW.robot[1] + 20} r="6" fill={EYE} />
       <rect x="1746" y="1282" width="36" height="100" rx="14" fill="url(#hh-joint)" />
     </Part>
   )
