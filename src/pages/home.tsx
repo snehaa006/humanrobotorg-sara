@@ -36,7 +36,7 @@ function Hero() {
       className="relative flex min-h-[calc(100svh-var(--header-h))] flex-col overflow-hidden bg-[linear-gradient(180deg,#F2F2F2_0%,#fff_100%)]"
     >
       <HeroHandshake />
-      <div className="container-ihr relative flex flex-1 flex-col items-center justify-center gap-5 py-16 text-center md:py-20">
+      <div className="container-ihr relative flex flex-1 flex-col items-center justify-center gap-5 py-16 text-center max-md:pb-[66vw] md:py-20">
         <motion.img
           src={hrlIcon}
           alt=""
