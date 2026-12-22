@@ -165,7 +165,7 @@ function Drawing({ index }: { index: number }) {
     <Field key="field" still={still} arrow={arrow} />,
   ]
   return (
-    <svg viewBox="0 0 240 112" className="h-auto w-full max-w-[300px]" aria-hidden="true">
+    <svg viewBox="0 0 240 112" className="h-auto w-full max-w-[210px]" aria-hidden="true">
       <defs>
         <marker id={id} viewBox="0 0 8 8" refX="6" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
           <path d="M1 1 L6 4 L1 7" fill="none" stroke={INK} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -200,7 +200,7 @@ export function StudyGrid({ studies, title, eyebrow, id }: { studies: Study[]; t
             <span className="block size-2 bg-teal" />
             {eyebrow}
           </p>
-          <h2 id={id} className="m-0 max-w-[520px] text-[28px] leading-[1.1] font-semibold tracking-[-0.02em] md:text-[38px]">
+          <h2 id={id} className="m-0 max-w-[520px] text-[28px] leading-[1.1] font-semibold tracking-[-0.02em] md:text-[34px]">
             {title}
           </h2>
         </Reveal>
@@ -209,7 +209,7 @@ export function StudyGrid({ studies, title, eyebrow, id }: { studies: Study[]; t
             <Reveal as="li" key={s.slug} delay={0.08 + i * 0.1} className="flex">
               <Link
                 to={`/studies/${s.slug}`}
-                className="group flex w-full flex-col rounded-[4px] bg-white p-6 shadow-[0_1px_0_rgba(19,32,31,0.06)] transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_26px_50px_-30px_rgba(15,29,28,0.45)] md:min-h-[420px] md:p-7"
+                className="group flex w-full flex-col rounded-[4px] bg-white p-6 shadow-[0_1px_0_rgba(19,32,31,0.06)] transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_26px_50px_-30px_rgba(15,29,28,0.45)] md:p-6"
               >
                 <span className="flex h-7 items-center justify-between gap-3">
                   <span className={cn("eyebrow", i === 0 ? "text-coral-text" : "text-teal-text")}>
@@ -218,7 +218,7 @@ export function StudyGrid({ studies, title, eyebrow, id }: { studies: Study[]; t
                   {s.price ? <span className="eyebrow rounded-full bg-coral px-2.5 py-[5px] text-ink">{s.price}</span> : null}
                 </span>
                 {/* The trigger sits on an unclipped wrapper: a fully clipped box never counts as in view. */}
-                <motion.span className="mt-5 block" initial={reduce ? false : "hide"} whileInView="show" viewport={{ once: true, amount: 0.5 }}>
+                <motion.span className="mt-2 block" initial={reduce ? false : "hide"} whileInView="show" viewport={{ once: true, amount: 0.5 }}>
                   <motion.span
                     className="block"
                     variants={{
@@ -229,10 +229,10 @@ export function StudyGrid({ studies, title, eyebrow, id }: { studies: Study[]; t
                     <Drawing index={i} />
                   </motion.span>
                 </motion.span>
-                <h3 className="m-0 mt-8 text-[22px] leading-[1.15] font-semibold tracking-[-0.01em] md:mt-12">{s.name}</h3>
-                <span className="mt-5 block text-[13px] leading-[1.45] font-medium text-teal-text">{s.when}</span>
-                <span className="mt-2.5 block text-[14px] leading-[1.55] text-ink-2">{s.summary}</span>
-                <span className="mt-auto block pt-5 text-[13px] text-teal-text">
+                <h3 className="m-0 mt-4 text-[19px] leading-[1.2] font-semibold tracking-[-0.01em]">{s.name}</h3>
+                <span className="mt-2.5 block text-[12.5px] leading-[1.45] font-medium text-teal-text">{s.when}</span>
+                <span className="mt-1.5 block text-[13.5px] leading-[1.5] text-ink-2">{s.summary}</span>
+                <span className="mt-auto block pt-4 text-[13px] text-teal-text">
                   Learn more <Arrow className="transition-transform duration-300 group-hover:translate-x-1" />
                 </span>
               </Link>

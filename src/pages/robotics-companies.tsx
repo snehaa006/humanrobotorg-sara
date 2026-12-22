@@ -198,7 +198,7 @@ export default function RoboticsCompanies() {
       </section>
 
       <section aria-labelledby="steps-title" id="how-it-works" className="scroll-mt-20 overflow-hidden border-t border-rule bg-paper">
-        <div className="container-ihr py-12 md:py-[88px]">
+        <div className="container-ihr py-12 md:py-[72px]">
           <StudyGrid studies={studies} eyebrow="How it works" title="Start small. Go deeper when the findings say so." id="steps-title" />
         </div>
       </section>
