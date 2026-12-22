@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { useState } from "react"
+import { cn } from "@/lib/utils"
 import { CtaBand } from "@/components/site/cta-band"
 import { EASE, Reveal, SplitWords, Stagger, StaggerItem } from "@/components/site/motion"
 import { SectionHead } from "@/components/site/page-hero"
@@ -7,8 +8,9 @@ import { EssayCards } from "@/components/site/essay-cards"
 import { LibraryScene } from "@/components/site/library-scene"
 import { TeamRow } from "@/components/site/team-row"
 import { VideoDialog } from "@/components/site/video"
-import { team } from "@/data/team"
+import { type TeamMember, team } from "@/data/team"
 import {
+  type Feature,
   type Video,
   engagements,
   essays,
@@ -98,123 +100,174 @@ function Hero() {
 }
 
 function Events({ onPlay }: { onPlay: (v: Video) => void }) {
-  const [list, setList] = useState<"past" | "talks">("past")
-  const reduce = useReducedMotion()
-  const rise = (i: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 16 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.6, ease: EASE, delay: i * 0.06 },
-        }
-  const row =
-    "rounded-[6px] border border-rule-strong bg-white p-5 transition-[border-color,box-shadow,transform] duration-300 md:grid-cols-[200px_minmax(0,1fr)_auto] md:gap-x-8 md:p-6"
-
   return (
     <section id="events" aria-labelledby="events-title" className="scroll-mt-20 border-t border-rule bg-white">
-      <div className="container-ihr grid gap-10 py-12 md:py-[72px] lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14">
-        <Reveal className="flex flex-col">
+      <div className="container-ihr py-12 md:py-[72px]">
+        <Reveal>
           <p className="eyebrow m-0 mb-3.5 text-teal-text">01 — Events</p>
-          <h2 id="events-title" className="m-0 text-[30px] leading-[1.1] font-semibold tracking-[-0.01em] md:text-[34px]">
-            Where we’ll be.
-          </h2>
-          <p className="mt-3 mb-0 text-[15px] leading-[1.5] text-ink-2">Nothing on the calendar right now. New dates are posted here first.</p>
-          <span className="relative mt-6 inline-flex w-fit">
-            <select
-              value={list}
-              onChange={(e) => setList(e.target.value as "past" | "talks")}
-              aria-label="Event list"
-              className="cursor-pointer appearance-none rounded-full border border-rule-strong bg-white py-2 pr-10 pl-4 text-[13px] font-medium text-ink shadow-[0_1px_2px_rgba(15,29,28,0.06)] transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          <div className="mb-9 flex flex-wrap items-baseline justify-between gap-3">
+            <h2
+              id="events-title"
+              className="m-0 text-[30px] leading-[1.1] font-semibold tracking-[-0.01em] md:text-[34px]"
             >
-              <option value="past">Past Humane Robotics events</option>
-              <option value="talks">Speaking engagements</option>
-            </select>
-            <svg viewBox="0 0 16 16" className="pointer-events-none absolute top-1/2 right-3.5 size-3 -translate-y-1/2 text-ink-2" aria-hidden="true">
-              <path d="M3.5 6 L8 10.5 L12.5 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <a href="#past" className="group mt-6 text-[14px] text-teal-text lg:mt-auto">
-            Past events and speaking{" "}
-            <span className="inline-block transition-transform duration-300 group-hover:translate-y-0.5">↓</span>
-          </a>
+              Where we’ll be.
+            </h2>
+            <a href="#past" className="group text-[14px] text-ink-2 hover:text-teal-text">
+              Past events and speaking{" "}
+              <span className="inline-block transition-transform duration-300 group-hover:translate-y-0.5">↓</span>
+            </a>
+          </div>
+          <p className="m-0 text-[15px] text-ink-2">Nothing on the calendar right now. New dates are posted here first.</p>
         </Reveal>
 
-        <div id="past" className="scroll-mt-24">
-          <h3 className="sr-only">{list === "past" ? "Past Humane Robotics events" : "Speaking engagements"}</h3>
-          <AnimatePresence mode="wait" initial={false}>
-            {list === "past" ? (
-              <motion.ul
-                key="past"
-                exit={reduce ? undefined : { opacity: 0, y: -8, transition: { duration: 0.2 } }}
-                className="m-0 flex list-none flex-col gap-4 p-0"
-              >
-                {pastEvents.map((e, i) => (
-                  <motion.li key={e.title} {...rise(i)}>
-                    <a
-                      href={e.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-5 gap-y-3 text-ink hover:-translate-y-0.5 hover:border-teal/45 hover:shadow-[0_18px_34px_-24px_rgba(15,29,28,0.45)] ${row}`}
+        <div id="past" className="mt-12 grid scroll-mt-20 gap-10 md:grid-cols-2 md:gap-14">
+          <div>
+            <Reveal as="p" className="eyebrow m-0 mb-3 text-teal-text">
+              <span role="heading" aria-level={3}>
+                Past Humane Robotics events
+              </span>
+            </Reveal>
+            <Stagger as="ul" className="m-0 flex list-none flex-col gap-2.5 p-0">
+              {pastEvents.map((e) => (
+                <StaggerItem as="li" key={e.title}>
+                  <a
+                    href={e.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group grid grid-cols-[76px_minmax(0,1fr)_auto] items-center gap-4 rounded-[10px] border border-rule-strong bg-white px-4 py-3.5 text-ink transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-teal/45 hover:shadow-[0_16px_30px_-22px_rgba(15,29,28,0.5)] sm:grid-cols-[96px_minmax(0,1fr)_auto] sm:px-5"
+                  >
+                    <span className="block self-start">
+                      <span className="block text-[14px] leading-tight font-semibold">{e.place}</span>
+                      {e.date ? (
+                        <time dateTime={isoDate(e.date)} className="mt-1 block text-[12px] text-ink-2">
+                          {e.date}
+                        </time>
+                      ) : null}
+                    </span>
+                    <span className="block text-[15px] leading-[1.3] font-semibold transition-colors group-hover:text-teal-text">
+                      {e.title}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="grid size-9 place-items-center rounded-full border border-rule-strong text-[13px] text-ink-2 transition-[background-color,color,border-color] duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-white"
                     >
-                      <span className="block">
-                        <span className="block text-[17px] leading-tight font-semibold">{e.place}</span>
-                        {e.date ? (
-                          <time dateTime={isoDate(e.date)} className="mt-1 block text-[12.5px] text-ink-2">
-                            {e.date}
-                          </time>
-                        ) : null}
+                      <span className="inline-block transition-transform duration-300 group-hover:translate-x-px group-hover:-translate-y-px">
+                        ↗
                       </span>
-                      <span className="col-span-2 row-start-2 block max-w-[30ch] text-[19px] leading-[1.25] font-semibold tracking-[-0.01em] transition-colors group-hover:text-teal-text md:col-span-1 md:col-start-2 md:row-start-1 md:text-[21px]">
-                        {e.title}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="col-start-2 row-start-1 grid h-9 w-14 place-items-center rounded-full border border-rule-strong text-[15px] text-ink-2 transition-[background-color,color,border-color] duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-white md:col-start-3 md:self-center"
-                      >
-                        <span className="inline-block transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
-                      </span>
-                    </a>
-                  </motion.li>
-                ))}
-              </motion.ul>
-            ) : (
-              <motion.ul
-                key="talks"
-                exit={reduce ? undefined : { opacity: 0, y: -8, transition: { duration: 0.2 } }}
-                className="m-0 flex list-none flex-col gap-4 p-0"
-              >
-                {engagements.map((g, i) => (
-                  <motion.li key={g.venue} {...rise(i)} className={`grid gap-y-2.5 hover:border-teal/45 ${row}`}>
-                    <p className="m-0 text-[17px] leading-[1.3] font-semibold">{g.venue}</p>
-                    <ul className="m-0 flex list-none flex-col gap-1.5 p-0 md:col-span-2">
-                      {g.talks.map((t) => (
-                        <li key={t.title} className="text-[15px] leading-[1.45] text-ink-2">
-                          {isVideo(t) ? (
-                            <button type="button" onClick={() => onPlay(t)} className="link group cursor-pointer text-left">
-                              {t.title}{" "}
-                              <span aria-hidden="true" className="inline-block text-[11px] transition-transform duration-300 group-hover:scale-125">
-                                ▶
-                              </span>
-                            </button>
-                          ) : (
-                            t.title
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </motion.li>
-                ))}
-              </motion.ul>
-            )}
-          </AnimatePresence>
+                    </span>
+                  </a>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
+          <div>
+            <Reveal as="p" delay={0.08} className="eyebrow m-0 mb-1 text-teal-text">
+              <span role="heading" aria-level={3}>
+                Speaking engagements
+              </span>
+            </Reveal>
+            <Stagger as="ul" gap={0.06} className="m-0 list-none border-b border-rule-strong p-0">
+              {engagements.map((g) => (
+                <StaggerItem as="li" key={g.venue} className="border-t border-rule-strong py-4 first:border-t-0">
+                  <p className="m-0 text-[16px] leading-[1.35] font-semibold">{g.venue}</p>
+                  <ul className="m-0 mt-1.5 flex list-none flex-col gap-1 p-0">
+                    {g.talks.map((t) => (
+                      <li key={t.title} className="text-[14px] leading-[1.45] text-ink-2">
+                        {isVideo(t) ? (
+                          <button
+                            type="button"
+                            onClick={() => onPlay(t)}
+                            className="link group cursor-pointer text-left"
+                          >
+                            {t.title}{" "}
+                            <span
+                              aria-hidden="true"
+                              className="inline-block text-[11px] transition-transform duration-300 group-hover:scale-125"
+                            >
+                              ▶
+                            </span>
+                          </button>
+                        ) : (
+                          t.title
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
         </div>
       </div>
     </section>
   )
 }
 
+/** The founders a video features, from its speaker field. */
+const speakersOf = (f: Feature): TeamMember[] =>
+  !f.speaker ? [] : f.speaker === "Both" ? team : team.filter((m) => m.name.startsWith(f.speaker as string))
+
+function FeatureCard({ f, onPlay }: { f: Feature; onPlay: (v: Video) => void }) {
+  const people = speakersOf(f)
+  return (
+    <button
+      type="button"
+      onClick={() => onPlay(f)}
+      aria-label={`Play: ${f.title}`}
+      className="card-lift group flex h-full w-full cursor-pointer flex-col rounded-[16px] border border-rule-strong bg-white p-2.5 text-left text-ink"
+    >
+      <span className="relative block aspect-[16/10] overflow-hidden rounded-[11px] bg-dark">
+        <img
+          src={videoThumb(f.id)}
+          alt=""
+          loading="lazy"
+          width={480}
+          height={360}
+          className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.05]"
+        />
+        <span aria-hidden="true" className="absolute inset-0 grid place-items-center">
+          <span className="flex translate-y-1 items-center gap-2 rounded-full border border-white/40 bg-white/20 py-1.5 pr-1.5 pl-3.5 text-[12px] font-medium text-white opacity-0 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.5)] backdrop-blur-md transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
+            Play
+            <span className="grid size-6 place-items-center rounded-full bg-white pl-px text-[9px] text-ink">▶</span>
+          </span>
+        </span>
+      </span>
+      <span className="block px-1.5 pt-3.5 pb-4 text-[15px] leading-[1.3] font-semibold">{f.title}</span>
+      <span className="mx-1.5 mt-auto flex items-center justify-between gap-3 border-t border-rule pt-3 pb-1">
+        <span className="flex min-w-0 items-center gap-2 text-[13px] text-ink-2">
+          {people.length ? (
+            <span className="flex -space-x-1.5">
+              {people.map((m) => (
+                <img
+                  key={m.slug}
+                  src={m.photo}
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="size-6 rounded-full object-cover object-top ring-2 ring-white"
+                />
+              ))}
+            </span>
+          ) : (
+            <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-ink-2" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor" />
+              <path d="M10 9.2v5.6l4.8-2.8z" fill="#fff" />
+            </svg>
+          )}
+          <span className="truncate">{people.length ? people.map((m) => m.name).join(" & ") : "YouTube"}</span>
+        </span>
+        <span className="shrink-0 rounded-full border border-rule bg-paper px-2.5 py-1 text-[11px] text-ink-2">{f.kind}</span>
+      </span>
+    </button>
+  )
+}
+
 function Catch({ onPlay }: { onPlay: (v: Video) => void }) {
+  const kinds = [...new Set(features.map((f) => f.kind))]
+  const [kind, setKind] = useState<string | null>(null)
+  const shown = kind ? features.filter((f) => f.kind === kind) : features
+  const reduce = useReducedMotion()
+
   return (
     <section id="catch" aria-labelledby="catch-title" className="scroll-mt-20 border-t border-rule bg-paper">
       <div className="container-ihr py-12 md:py-[72px]">
@@ -223,45 +276,57 @@ function Catch({ onPlay }: { onPlay: (v: Video) => void }) {
             id="catch-title"
             eyebrow="02 — Catch us in"
             title="Talks, panels, and features."
-            titleClassName="mb-9"
+            titleClassName="mb-6"
           />
         </Reveal>
-        <Stagger as="ul" className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 md:grid-cols-4">
-          {features.map((f) => (
-            <StaggerItem as="li" key={f.id}>
-              <button
-                type="button"
-                onClick={() => onPlay(f)}
-                aria-label={`Play: ${f.title}`}
-                className="card-lift group block h-full w-full cursor-pointer overflow-hidden rounded-soft border border-rule-strong bg-white text-left text-ink"
-              >
-                <div className="relative aspect-video overflow-hidden bg-dark">
-                  <img
-                    src={videoThumb(f.id)}
-                    alt=""
-                    loading="lazy"
-                    width={480}
-                    height={360}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06]"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-dark/0 transition-colors duration-500 group-hover:bg-dark/20"
-                  />
-                  <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-coral pl-[3px] text-[14px] text-ink shadow-[0_8px_20px_-6px_rgba(0,0,0,.5)] transition-transform duration-300 group-hover:scale-110">
-                      ▶
-                    </span>
-                  </span>
-                </div>
-                <div className="p-4">
-                  <p className="eyebrow m-0 text-coral-text">YouTube · {f.kind}</p>
-                  <h3 className="mt-1.5 mb-0 text-[15px] leading-[1.3] font-semibold">{f.title}</h3>
-                </div>
-              </button>
-            </StaggerItem>
-          ))}
-        </Stagger>
+        <Reveal delay={0.05}>
+          <div role="group" aria-label="Show" className="mb-7 flex flex-wrap gap-2">
+            {[null, ...kinds].map((k) => {
+              const on = kind === k
+              return (
+                <button
+                  key={k ?? "all"}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setKind(k)}
+                  className={cn(
+                    "relative cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-300",
+                    on
+                      ? "text-white"
+                      : "bg-white text-ink shadow-[0_1px_2px_rgba(15,29,28,0.08),inset_0_0_0_1px_rgba(15,29,28,0.08)] hover:text-teal-text",
+                  )}
+                >
+                  {on && (
+                    <motion.span
+                      layoutId="kind-chip"
+                      className="absolute inset-0 rounded-full bg-ink shadow-[0_6px_16px_-8px_rgba(15,29,28,0.7)]"
+                      transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <span className="relative">{k ?? "All"}</span>
+                </button>
+              )
+            })}
+          </div>
+        </Reveal>
+        <Reveal>
+          <motion.ul layout={!reduce} className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {shown.map((f) => (
+                <motion.li
+                  key={f.id}
+                  layout={!reduce}
+                  initial={reduce ? false : { opacity: 0, scale: 0.96, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.45, ease: EASE }}
+                >
+                  <FeatureCard f={f} onPlay={onPlay} />
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </motion.ul>
+        </Reveal>
 
         <Reveal>
           <a

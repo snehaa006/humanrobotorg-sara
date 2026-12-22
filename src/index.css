@@ -348,3 +348,74 @@
 @utility jump-pill {
   @apply pill-tag;
 }
+
+/* Our Work hero: the library picture, alive. One 12s beat: the ladder tips,
+   the robot is pulled forward, pulls it back, and the reader rebalances. */
+@keyframes lib-ladder {
+  0%, 18% { transform: rotate(0deg); }
+  28% { transform: rotate(2.1deg); }
+  34% { transform: rotate(2.5deg); }
+  44% { transform: rotate(-0.5deg); }
+  52% { transform: rotate(0.16deg); }
+  58%, 100% { transform: rotate(0deg); }
+}
+@keyframes lib-reader {
+  0%, 18% { transform: rotate(0deg); }
+  28% { transform: rotate(-1.3deg); }
+  36% { transform: rotate(-1.9deg); }
+  46% { transform: rotate(0.7deg); }
+  54% { transform: rotate(-0.2deg); }
+  60%, 100% { transform: rotate(0deg); }
+}
+@keyframes lib-robot {
+  0%, 18% { transform: rotate(0deg) translateY(0); }
+  28% { transform: rotate(1.2deg) translateY(-0.6%); }
+  34% { transform: rotate(1.5deg) translateY(-0.6%); }
+  41% { transform: rotate(-1.8deg) translateY(0.5%); }
+  50% { transform: rotate(-0.4deg) translateY(0); }
+  58%, 100% { transform: rotate(0deg) translateY(0); }
+}
+@keyframes lib-back {
+  0%, 100% { transform: translate3d(-1.2%, 0, 0) scale(1.03); }
+  50% { transform: translate3d(1.2%, -0.6%, 0) scale(1.03); }
+}
+@keyframes lib-front {
+  0%, 100% { transform: translate3d(0.6%, 0, 0); }
+  50% { transform: translate3d(-0.6%, 0.2%, 0); }
+}
+@keyframes lib-beam {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+.lib-ladder {
+  transform-origin: 67.9% 92.9%;
+  animation: lib-ladder 12s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+.lib-reader {
+  transform-origin: 50.9% 52%;
+  animation: lib-reader 12s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+.lib-robot {
+  transform-origin: 50% 92%;
+  animation: lib-robot 12s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+.lib-back {
+  animation: lib-back 20s ease-in-out infinite;
+}
+.lib-front {
+  animation: lib-front 20s ease-in-out infinite;
+}
+.lib-beam {
+  animation: lib-beam 9s ease-in-out infinite;
+}
+.lib-ladder, .lib-reader, .lib-robot, .lib-back, .lib-front {
+  will-change: transform;
+}
+.lib-paused, .lib-paused * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lib-scene, .lib-scene * {
+    animation: none !important;
+  }
+}

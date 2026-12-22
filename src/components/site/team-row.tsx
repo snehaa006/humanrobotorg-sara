@@ -63,7 +63,7 @@ function MemberCard({ member }: { member: TeamMember }) {
   const linkedIn = member.links.find((l) => l.label === "LinkedIn")
   const others = member.links.filter((l) => l !== linkedIn)
   return (
-    <div className="group relative aspect-[15/16] overflow-hidden rounded-[18px] bg-[#e3ebe9]">
+    <div className="group relative aspect-[4/5] overflow-hidden rounded-[18px] bg-[#e3ebe9]">
       <img
         src={member.photo}
         alt={`${member.name}, ${member.role}`}
@@ -80,7 +80,7 @@ function MemberCard({ member }: { member: TeamMember }) {
                 {member.name}
               </Link>
             </h3>
-            <p className="mt-1 mb-0 truncate text-[12px] text-ink-2">{member.role}</p>
+            <p className="mt-1 mb-0 text-[12px] leading-[1.35] text-ink-2">{member.role}</p>
           </div>
           {linkedIn && <Social link={linkedIn} name={member.shortName} big />}
         </div>
@@ -206,7 +206,7 @@ export function TeamRow({
             as="li"
             key={m.slug}
             id={anchors ? m.slug : undefined}
-            className="w-[78%] shrink-0 scroll-mt-24 snap-start sm:w-[calc(50%-8px)] lg:w-[calc((100%-32px)/3)]"
+            className="w-[72%] max-w-[300px] shrink-0 scroll-mt-24 snap-start sm:w-[280px] lg:w-[300px]"
           >
             <MemberCard member={m} />
           </StaggerItem>
