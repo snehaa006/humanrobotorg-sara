@@ -1,5 +1,5 @@
+import createGlobe from "cobe"
 import {
-  AdditiveBlending,
   AmbientLight,
   BackSide,
   BufferAttribute,
@@ -19,10 +19,8 @@ import {
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshLambertMaterial,
-  MeshPhongMaterial,
   MeshStandardMaterial,
-  PerspectiveCamera,
+  OrthographicCamera,
   PlaneGeometry,
   Scene,
   ShaderMaterial,
@@ -34,31 +32,30 @@ import {
   WebGLRenderer,
   type Material,
 } from "three"
-import { OrbitControls } from "three/addons/controls/OrbitControls.js"
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js"
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js"
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
-import { LAND_BITS, LAND_POINTS } from "@/lib/flight-land"
+import { globeLook, phiFor } from "@/lib/globe-corridor"
 
 /*
-  The East–West corridor globe: dotted land on a dark sphere, and three flights
-  from East Asia to the US and Europe. Each plane flies its dashed arc, which
-  shades from teal at the origin to coral at the destination, and leaves a
-  trail of fading beads; the airports pulse with rings. Sizes are in globe
-  units, the globe's radius being 100.
+  The East–West corridor globe: the site's dark dotted globe (drawn by cobe)
+  with three flights laid over it, from East Asia to the US and Europe. Each
+  plane flies its dashed arc, which shades from teal at the origin to coral at
+  the destination, and leaves a trail of fading beads; the airports pulse with
+  rings. The flights are a three.js scene on a second canvas, turned exactly as
+  cobe turns its globe and screened onto it. Sizes are in globe units, the
+  globe's radius being 100.
 */
 
 const PALETTE = {
   teal: "#58A6A6",
-  tealDeep: "#3B8C84",
   offWhite: "#F2F2F2",
   peach: "#F2AD94",
   coral: "#F2937E",
-  ink: "#0A1211",
-  inkRaised: "#12211F",
-  inkAmbient: "#1E3A37",
   keyLight: "#FFF3EC",
+  tealDeep: "#3B8C84",
+  inkAmbient: "#1E3A37",
 }
 
 type LatLng = [number, number]
@@ -79,19 +76,18 @@ const TRAIL = 16 // beads behind each plane
 const TRAIL_MS = 110 // time between beads
 const DASH = { length: 0.35, gap: 0.15, ms: 2500 }
 const RING = { maxDeg: 4, degPerSec: 2, everyMs: 900 }
-const CAMERA = { lat: 42, lng: -160, altitude: 2.2 }
+const VIEW = { lng: -168, theta: 0.55, scale: 0.92, spin: 0.037 } // spin in radians a second
 
-/** A point on (or above) the globe. lng 0 faces +z and lng 90 faces +x. */
-function polar(lat: number, lng: number, altitude = 0, out = new Vector3()) {
-  const phi = (90 - lat) * DEG
-  const theta = (90 - lng) * DEG
-  const r = R * (1 + altitude)
-  return out.set(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta))
+/** A point on the unit globe, as cobe places it. */
+function unit(lat: number, lng: number) {
+  const a = lat * DEG
+  const b = lng * DEG
+  return new Vector3(Math.cos(a) * Math.cos(b), Math.sin(a), -Math.cos(a) * Math.sin(b))
 }
 
 function latLngOf(v: Vector3): LatLng {
   const n = v.clone().normalize()
-  return [Math.asin(n.y) / DEG, 90 - Math.atan2(n.z, n.x) / DEG]
+  return [Math.asin(n.y) / DEG, Math.atan2(-n.z, n.x) / DEG]
 }
 
 /** Spherical interpolation between two unit vectors. */
@@ -156,85 +152,6 @@ function evenSpeed(curve: CubicBezierCurve3, steps = 64) {
   }
 }
 
-/** The land dots: one small disc, just above the surface, per point on land. */
-function landDots() {
-  const bytes = Uint8Array.from(atob(LAND_BITS), (c) => c.charCodeAt(0))
-  const golden = Math.PI * (3 - Math.sqrt(5))
-  const SIDES = 6
-  const radius = 0.38
-  const lift = R * 1.004
-  const centres: Vector3[] = []
-  for (let i = 0; i < LAND_POINTS; i++) {
-    if (!(bytes[i >> 3] & (1 << (i & 7)))) continue
-    const y = 1 - (2 * (i + 0.5)) / LAND_POINTS
-    const r = Math.sqrt(1 - y * y)
-    centres.push(new Vector3(Math.cos(i * golden) * r, y, Math.sin(i * golden) * r))
-  }
-  const per = SIDES + 1
-  const position = new Float32Array(centres.length * per * 3)
-  const normal = new Float32Array(centres.length * per * 3)
-  const index = new Uint32Array(centres.length * SIDES * 3)
-  const e1 = new Vector3()
-  const e2 = new Vector3()
-  const v = new Vector3()
-  centres.forEach((n, d) => {
-    e1.set(0, 1, 0).cross(n)
-    if (e1.lengthSq() < 1e-8) e1.set(1, 0, 0)
-    e1.normalize()
-    e2.copy(n).cross(e1)
-    for (let k = 0; k < per; k++) {
-      v.copy(n).multiplyScalar(lift)
-      if (k > 0) {
-        const a = ((k - 1) / SIDES) * Math.PI * 2
-        v.addScaledVector(e1, Math.cos(a) * radius).addScaledVector(e2, Math.sin(a) * radius)
-      }
-      v.toArray(position, (d * per + k) * 3)
-      n.toArray(normal, (d * per + k) * 3)
-    }
-    for (let k = 0; k < SIDES; k++) {
-      index.set([d * per, d * per + 1 + k, d * per + 1 + ((k + 1) % SIDES)], (d * SIDES + k) * 3)
-    }
-  })
-  const geometry = new BufferGeometry()
-  geometry.setAttribute("position", new BufferAttribute(position, 3))
-  geometry.setAttribute("normal", new BufferAttribute(normal, 3))
-  geometry.setIndex(new BufferAttribute(index, 1))
-  return geometry
-}
-
-/** The glow around the globe: brightest at the rim, fading outwards. */
-function atmosphere() {
-  const material = new ShaderMaterial({
-    uniforms: { color: { value: new Color(PALETTE.tealDeep) }, coefficient: { value: 0.1 }, power: { value: 3.5 }, strength: { value: 0.27 } },
-    vertexShader: /* glsl */ `
-      varying vec3 vWorld;
-      varying vec3 vNormal;
-      void main() {
-        vNormal = normalize(normalMatrix * normal);
-        vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }`,
-    fragmentShader: /* glsl */ `
-      uniform vec3 color;
-      uniform float coefficient;
-      uniform float power;
-      uniform float strength;
-      varying vec3 vWorld;
-      varying vec3 vNormal;
-      void main() {
-        vec3 toVertex = normalize((viewMatrix * vec4(vWorld - cameraPosition, 0.0)).xyz);
-        float intensity = strength * pow(max(0.0, coefficient + dot(toVertex, vNormal)), power);
-        gl_FragColor = vec4(color, intensity);
-        #include <colorspace_fragment>
-      }`,
-    side: BackSide,
-    blending: AdditiveBlending,
-    transparent: true,
-    depthWrite: false,
-  })
-  return new Mesh(new SphereGeometry(R * 1.22, 75, 75), material)
-}
-
 /** The arcs' look: dashes that run from origin to destination, teal to peach to coral. */
 function arcMaterial() {
   return new ShaderMaterial({
@@ -266,7 +183,6 @@ function arcMaterial() {
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`,
-    transparent: true,
   })
 }
 
@@ -322,7 +238,7 @@ function trail() {
   mesh.frustumCulled = false
   const hidden = new Matrix4().makeScale(0, 0, 0)
   const from = new Color(PALETTE.peach)
-  const to = new Color(PALETTE.inkRaised)
+  const to = new Color("#000")
   for (let i = 0; i < TRAIL; i++) {
     mesh.setMatrixAt(i, hidden)
     mesh.setColorAt(i, from.clone().lerp(to, i / TRAIL))
@@ -347,13 +263,14 @@ function label(text: string, color: string) {
   map.anisotropy = 4
 
   const size = 3.9 * DEG * R // capitals about 2.8° tall
-  const unit = size / px
+  const unitPx = size / px
   const dotRadius = 0.45 * DEG * R
-  const material = new MeshBasicMaterial({ color, map, transparent: true, depthWrite: false })
   const group = new Group()
-  const dot = new Mesh(new CircleGeometry(dotRadius, 16), new MeshBasicMaterial({ color }))
-  group.add(dot)
-  const plate = new Mesh(new PlaneGeometry(canvas.width * unit, canvas.height * unit), material)
+  group.add(new Mesh(new CircleGeometry(dotRadius, 16), new MeshBasicMaterial({ color })))
+  const plate = new Mesh(
+    new PlaneGeometry(canvas.width * unitPx, canvas.height * unitPx),
+    new MeshBasicMaterial({ color, map, transparent: true, depthWrite: false }),
+  )
   plate.position.y = -(dotRadius * 1.5 + size * 0.5)
   group.add(plate)
   return group
@@ -364,62 +281,93 @@ function rings(color: string) {
   const points: Vector3[] = []
   for (let i = 0; i < 64; i++) points.push(new Vector3(Math.cos((i / 64) * Math.PI * 2), Math.sin((i / 64) * Math.PI * 2), 0))
   const circle = new BufferGeometry().setFromPoints(points)
-  const count = Math.ceil((RING.maxDeg / RING.degPerSec) * 1000 / RING.everyMs)
+  const count = Math.ceil(((RING.maxDeg / RING.degPerSec) * 1000) / RING.everyMs)
   return Array.from({ length: count }, () => new LineLoop(circle, new LineBasicMaterial({ color, transparent: true })))
 }
 
 export type FlightGlobe = { dispose: () => void }
 
 /**
- * Builds the globe in `host` and runs it while it is on screen. With reduced
- * motion the planes hold mid-flight and nothing moves unless dragged.
- * Returns null where WebGL is not available.
+ * Builds the globe and its flights in `host` and runs them while on screen.
+ * Drag sideways to turn it. With reduced motion the planes hold mid-flight
+ * and nothing moves unless dragged. Returns null where WebGL is missing.
  */
-export function createFlightGlobe(host: HTMLElement, { reduce, onReady }: { reduce: boolean; onReady: () => void }): FlightGlobe | null {
+export function createFlightGlobe(host: HTMLElement, { reduce }: { reduce: boolean }): FlightGlobe | null {
+  const coarse = window.matchMedia("(pointer: coarse)").matches
+  const modest = (navigator.hardwareConcurrency ?? 8) <= 4 || coarse
+  const dpr = Math.min(window.devicePixelRatio || 1, modest ? 1.5 : 2)
+
+  // The globe itself, as before.
+  const base = document.createElement("canvas")
+  base.style.cssText = "position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s"
+  host.appendChild(base)
+  let size = host.clientWidth || 1
+  let phi = phiFor(VIEW.lng)
+  let globe: ReturnType<typeof createGlobe>
+  try {
+    globe = createGlobe(base, {
+      ...globeLook,
+      devicePixelRatio: dpr,
+      width: size,
+      height: size,
+      phi,
+      theta: VIEW.theta,
+      mapSamples: 22000,
+      mapBrightness: 3.2,
+      scale: VIEW.scale,
+      markers: [],
+      arcs: [],
+    })
+  } catch {
+    base.remove()
+    return null
+  }
+  const baseWrap = base.parentElement!
+  baseWrap.style.position = "absolute"
+  baseWrap.style.inset = "0"
+
+  // The flights, on a canvas screened over the globe.
   let renderer: WebGLRenderer
   try {
     renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" })
   } catch {
-    return null
+    return { dispose: () => (globe.destroy(), baseWrap.remove()) }
   }
-  const coarse = window.matchMedia("(pointer: coarse)").matches
-  const modest = (navigator.hardwareConcurrency ?? 8) <= 4 || coarse
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, modest ? 1.5 : 2))
-  renderer.setClearColor(PALETTE.ink)
+  renderer.setPixelRatio(dpr)
+  renderer.setClearColor(0x000000)
   const canvas = renderer.domElement
-  canvas.style.display = "block"
-  canvas.style.width = "100%"
-  canvas.style.height = "100%"
-  canvas.style.cursor = "grab"
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;cursor:grab;touch-action:pan-y;opacity:0;transition:opacity .7s"
   host.appendChild(canvas)
 
   const scene = new Scene()
-  const camera = new PerspectiveCamera(50, 1, 1, 2000)
-  polar(CAMERA.lat, CAMERA.lng, CAMERA.altitude, camera.position)
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 20)
+  camera.position.set(0, 0, 10)
   camera.lookAt(0, 0, 0)
 
   // Light from over the viewer's left shoulder, a teal rim from behind.
-  const ambient = new AmbientLight(PALETTE.inkAmbient, 0.45 * Math.PI)
   const key = new DirectionalLight(PALETTE.keyLight, 1.2 * Math.PI)
+  key.position.set(-0.9, 0.8, 1)
   const rim = new DirectionalLight(PALETTE.tealDeep, 0.9 * Math.PI)
-  scene.add(ambient, key, rim)
+  rim.position.set(0, -0.35, -1)
+  scene.add(new AmbientLight(PALETTE.inkAmbient, 0.45 * Math.PI), key, rim)
 
-  const globe = new Mesh(
-    new SphereGeometry(R, 75, 75),
-    new MeshPhongMaterial({ color: PALETTE.inkRaised, emissive: PALETTE.inkRaised, emissiveIntensity: 0.15, shininess: 12 }),
-  )
-  const land = new Mesh(landDots(), new MeshLambertMaterial({ color: PALETTE.teal, transparent: true, opacity: 0.75, side: DoubleSide }))
-  scene.add(globe, land, atmosphere())
+  // cobe's globe has radius 0.8 × scale in clip space; this group matches it.
+  const world = new Group()
+  world.scale.setScalar((0.8 * VIEW.scale) / R)
+  scene.add(world)
+  const hide = new Mesh(new SphereGeometry(R, 64, 64), new MeshBasicMaterial({ colorWrite: false }))
+  hide.renderOrder = -1 // hides what passes behind the globe
+  world.add(hide)
 
   const dashes = arcMaterial()
   const flights = ROUTES.map((route) => {
-    const a = polar(...route.from).normalize()
-    const b = polar(...route.to).normalize()
+    const a = unit(...route.from)
+    const b = unit(...route.to)
     const curve = arcCurve(a, b)
-    scene.add(new Mesh(new TubeGeometry(curve, 96, 0.3, 6, false), dashes))
+    world.add(new Mesh(new TubeGeometry(curve, 96, 0.3, 6, false), dashes))
     const craft = plane()
     const beads = trail()
-    scene.add(craft.group, beads)
+    world.add(craft.group, beads)
     return { a, b, curve, even: evenSpeed(curve), craft, beads, history: [] as Vector3[], lastBead: 0, lastShare: 1 }
   })
 
@@ -427,28 +375,19 @@ export function createFlightGlobe(host: HTMLElement, { reduce, onReady }: { redu
     { at: r.from, text: r.fromLabel, ring: PALETTE.teal, label: PALETTE.offWhite },
     { at: r.to, text: r.toLabel, ring: PALETTE.coral, label: PALETTE.coral },
   ]).map((p) => {
-    const up = polar(...p.at).normalize()
+    const up = unit(...p.at)
     const frame = frameAt(up)
     const tag = label(p.text, p.label)
     tag.position.copy(up).multiplyScalar(R * 1.012)
     tag.quaternion.setFromRotationMatrix(frame)
-    scene.add(tag)
+    world.add(tag)
     const loops = rings(p.ring)
     loops.forEach((l) => {
       l.quaternion.setFromRotationMatrix(frame)
-      scene.add(l)
+      world.add(l)
     })
     return { up, loops }
   })
-
-  const controls = new OrbitControls(camera, canvas)
-  controls.enableZoom = false
-  controls.enablePan = false
-  controls.enableDamping = !reduce
-  controls.rotateSpeed = 0.44
-  controls.autoRotate = !reduce
-  controls.autoRotateSpeed = 0.35
-  canvas.style.touchAction = "pan-y" // let the page scroll past it on phones
 
   let composer: EffectComposer | null = null
   let bloom: UnrealBloomPass | null = null
@@ -463,8 +402,6 @@ export function createFlightGlobe(host: HTMLElement, { reduce, onReady }: { redu
   // Scratch values for the frame loop.
   const p = new Vector3()
   const q = new Vector3()
-  const view = new Vector3()
-  const right = new Vector3()
   const m = new Matrix4()
   const s = new Vector3()
 
@@ -488,7 +425,7 @@ export function createFlightGlobe(host: HTMLElement, { reduce, onReady }: { redu
     const g = f.craft.group
     g.position.copy(p)
     g.up.copy(p).normalize()
-    if (q.distanceToSquared(p) > 1e-8) g.lookAt(q)
+    if (q.distanceToSquared(p) > 1e-8) g.quaternion.setFromRotationMatrix(m.lookAt(q, p, g.up))
     g.rotateZ(Math.max(-0.35, Math.min(0.35, 6 * turn)))
     g.visible = opacity > 0.01
     f.craft.materials.forEach((mat: Material) => (mat.opacity = opacity))
@@ -526,32 +463,24 @@ export function createFlightGlobe(host: HTMLElement, { reduce, onReady }: { redu
     }
   }
 
-  function light() {
-    view.copy(camera.position).normalize()
-    right.copy(view).negate().cross(camera.up).normalize()
-    key.position.copy(view).addScaledVector(right, -0.9).addScaledVector(camera.up, 0.8).normalize().multiplyScalar(600)
-    rim.position.copy(view).negate().addScaledVector(camera.up, -0.35).normalize().multiplyScalar(600)
-  }
-
+  // Dragging turns both canvases together.
+  let drag: { x: number; phi: number } | null = null
   const draw = () => {
-    light()
+    globe.update({ phi })
+    world.rotation.set(VIEW.theta, phi, 0)
     if (composer) composer.render()
     else renderer.render(scene, camera)
   }
 
-  let width = 0
-  let height = 0
   const resize = () => {
-    width = host.clientWidth
-    height = host.clientHeight
-    if (!width || !height) return
-    renderer.setSize(width, height, false)
-    camera.aspect = width / height
-    camera.updateProjectionMatrix()
+    size = host.clientWidth
+    if (!size) return
+    globe.update({ width: size, height: size })
+    renderer.setSize(size, size, false)
     if (composer && bloom) {
-      composer.setPixelRatio(renderer.getPixelRatio())
-      composer.setSize(width, height)
-      bloom.setSize(width / 2, height / 2)
+      composer.setPixelRatio(dpr)
+      composer.setSize(size, size)
+      bloom.setSize(size / 2, size / 2)
     }
     draw()
   }
@@ -565,7 +494,7 @@ export function createFlightGlobe(host: HTMLElement, { reduce, onReady }: { redu
     const dt = last ? Math.min(100, now - last) : 16
     last = now
     elapsed += dt
-    controls.update(dt / 1000)
+    if (!drag) phi += (VIEW.spin * dt) / 1000
     const share = elapsed / LOOP_MS
     flights.forEach((f, i) => place(f, (share + i / flights.length) % 1, elapsed))
     dashes.uniforms.offset.value = elapsed / DASH.ms
@@ -579,16 +508,27 @@ export function createFlightGlobe(host: HTMLElement, { reduce, onReady }: { redu
     if (!reduce && onScreen && document.visibilityState === "visible") raf = requestAnimationFrame(frame)
   }
 
+  const down = (e: PointerEvent) => {
+    drag = { x: e.clientX, phi }
+    canvas.style.cursor = "grabbing"
+  }
+  const move = (e: PointerEvent) => {
+    if (!drag) return
+    phi = drag.phi + (e.clientX - drag.x) / 220
+    if (reduce || !onScreen) draw()
+  }
+  const up = () => {
+    drag = null
+    canvas.style.cursor = "grab"
+  }
+  canvas.addEventListener("pointerdown", down)
+  window.addEventListener("pointermove", move)
+  window.addEventListener("pointerup", up)
+  window.addEventListener("pointercancel", up)
+
   // The resting picture: planes mid-flight, for the first paint and for reduced motion.
   flights.forEach((f, i) => place(f, reduce ? 0.5 : i / flights.length, 0))
   pulse(0)
-
-  const onChange = () => reduce && draw()
-  controls.addEventListener("change", onChange)
-  const grab = () => (canvas.style.cursor = "grabbing")
-  const drop = () => (canvas.style.cursor = "grab")
-  canvas.addEventListener("pointerdown", grab)
-  window.addEventListener("pointerup", drop)
 
   const ro = new ResizeObserver(resize)
   ro.observe(host)
@@ -602,7 +542,7 @@ export function createFlightGlobe(host: HTMLElement, { reduce, onReady }: { redu
   io.observe(host)
   document.addEventListener("visibilitychange", run)
   resize()
-  onReady()
+  requestAnimationFrame(() => (base.style.opacity = canvas.style.opacity = "1"))
 
   return {
     dispose() {
@@ -610,10 +550,10 @@ export function createFlightGlobe(host: HTMLElement, { reduce, onReady }: { redu
       ro.disconnect()
       io.disconnect()
       document.removeEventListener("visibilitychange", run)
-      controls.removeEventListener("change", onChange)
-      canvas.removeEventListener("pointerdown", grab)
-      window.removeEventListener("pointerup", drop)
-      controls.dispose()
+      canvas.removeEventListener("pointerdown", down)
+      window.removeEventListener("pointermove", move)
+      window.removeEventListener("pointerup", up)
+      window.removeEventListener("pointercancel", up)
       scene.traverse((o) => {
         const mesh = o as Mesh
         mesh.geometry?.dispose()
@@ -626,6 +566,8 @@ export function createFlightGlobe(host: HTMLElement, { reduce, onReady }: { redu
       composer?.dispose()
       renderer.dispose()
       canvas.remove()
+      globe.destroy()
+      baseWrap.remove()
     },
   }
 }

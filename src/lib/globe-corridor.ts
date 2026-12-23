@@ -1,4 +1,4 @@
-/** The footer globe’s corridor: cities, arcs and look. */
+/** The corridor shared by the globes: cities, arcs and look. */
 
 type LatLon = [number, number]
 type RGB = [number, number, number]

@@ -11,7 +11,7 @@ const FACING = phiFor(-34) // the North Atlantic: Boston on the left, London and
 const SPIN = 0.000032 // radians per millisecond, about one turn every three minutes
 type RGB = [number, number, number]
 
-// A dark globe: near-black oceans and teal land
+// The same dark globe as the Research page: near-black oceans and teal land
 // that fades toward the rim.
 const BRIGHTNESS = 3
 const MARKERS = 0.5
